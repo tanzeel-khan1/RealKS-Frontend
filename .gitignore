@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Dependencies
 node_modules/
 
@@ -23,3 +24,30 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 .env
+=======
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+config.bat
+>>>>>>> 73cdb368233e893d4ad3f985b1819bcb1f82fb79
