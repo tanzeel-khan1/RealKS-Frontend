@@ -1,3 +1,4 @@
+import { ThemeProvider } from 'next-themes';
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -14,7 +15,7 @@ import Clients from './pages/Clients';
 import Properties from './pages/Properties';
 import Expenses from './pages/Expenses';
 import Invoices from './pages/Invoices';
-import Documents from './pages/Documents';
+import DocumentsBoard from './pages/DocumentsBoard';
 import ActivityLog from './pages/ActivityLog';
 import Analytics from './pages/Analytics';
 import CreateCompany from './pages/CreateCompany';
@@ -64,7 +65,7 @@ const AuthenticatedApp = () => {
         <Route path="/properties" element={<Properties />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/invoices" element={<Invoices />} />
-        <Route path="/documents" element={<Documents />} />
+        <Route path="/documents" element={<DocumentsBoard />} />
         <Route path="/activity" element={<ActivityLog />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/settings" element={<Settings />} />
@@ -90,16 +91,13 @@ const AuthenticatedApp = () => {
   );
 };
 
-const savedTheme = localStorage.getItem('theme');
-const prefersDark = savedTheme ? savedTheme === 'dark' : true;
-document.documentElement.classList.toggle('dark', prefersDark);
-
 function App() {
   useEffect(() => {
     wakeBackend();
   }, []);
 
   return (
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
@@ -109,6 +107,7 @@ function App() {
         <SonnerToaster position="bottom-right" />
       </QueryClientProvider>
     </AuthProvider>
+    </ThemeProvider>
   )
 }
 

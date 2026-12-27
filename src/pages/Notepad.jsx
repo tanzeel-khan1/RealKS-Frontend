@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -7,42 +9,45 @@ import { Input } from '@/components/ui/input';
 import NoteEditor from '@/components/notepad/NoteEditor';
 import CanvasEditor from '@/components/notepad/CanvasEditor';
 import DeleteConfirmModal from '@/components/notepad/DeleteConfirmModal';
-import { format, isToday, isYesterday } from 'date-fns';
+import { isToday, isYesterday } from 'date-fns';
+import { format } from '@/i18n/dates';
 import NoCompanyBanner from '@/components/ui/NoCompanyBanner';
 
 const COLOR_DOT = {
-  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-navy-700',
+  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-primary',
   pink: 'bg-pink-400', purple: 'bg-purple-400', white: 'bg-gray-300',
 };
 
 function formatNoteDate(dateStr) {
   const d = new Date(dateStr);
   if (isToday(d)) return format(d, 'hh:mm a');
-  if (isYesterday(d)) return 'Yesterday';
+  if (isYesterday(d)) return i18n.t('common.yesterday');
   return format(d, 'dd/MM/yyyy');
 }
 
 function NoteRow({ note, isActive, onClick }) {
+  const { t: tr } = useTranslation();
   const isCanvas = note.content?.startsWith('{"elements"');
   const preview = isCanvas ? '🎨 Canvas' : (note.content?.replace(/[#\-\*]/g, '').trim().slice(0, 50) || 'No content');
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-4 py-3 border-b border-border transition-colors hover:bg-muted/50 ${isActive ? 'bg-primary/10 border-l-2 border-l-primary' : ''}`}
+      className={`w-full text-start px-4 py-3 border-b border-border transition-colors hover:bg-muted/50 ${isActive ? 'bg-primary/10 border-s-2 border-s-primary' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className={`w-2 h-2 rounded-full flex-shrink-0 mt-1 ${COLOR_DOT[note.color] || 'bg-yellow-400'}`} />
-          <p className="text-sm font-semibold text-foreground truncate">{note.title || 'Untitled'}</p>
+          <p className="text-sm font-semibold text-foreground truncate">{note.title || tr('common.untitled')}</p>
         </div>
         <span className="text-[10px] text-muted-foreground flex-shrink-0 mt-0.5">{formatNoteDate(note.updated_date || note.created_date)}</span>
       </div>
-      <p className="text-xs text-muted-foreground mt-0.5 truncate ml-4">{preview}</p>
+      <p className="text-xs text-muted-foreground mt-0.5 truncate ms-4">{preview}</p>
     </button>
   );
 }
 
 export default function Notepad() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies } = useOutletContext();
   const companyId = activeCompany?.id;
   const queryClient = useQueryClient();
@@ -142,25 +147,25 @@ export default function Notepad() {
     <div className="flex h-[calc(100vh-80px)] -m-6 bg-background overflow-hidden">
 
       {/* LEFT: Notes list — iPhone style */}
-      <div className="w-72 flex-shrink-0 border-r border-border flex flex-col bg-card">
+      <div className="w-72 flex-shrink-0 border-e border-border flex flex-col bg-card">
         {/* Header */}
         <div className="px-4 py-3 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold">Notes</span>
+            <span className="text-sm font-bold">{tr('common.notes')}</span>
             <span className="text-xs text-muted-foreground">({notes.length})</span>
           </div>
           <div className="flex items-center gap-1">
             <button
               onClick={() => createNew('text')}
-              title="New Text Note"
+              title={tr('notes.newTextNote')}
               className="p-1.5 rounded-lg bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => createNew('canvas')}
-              title="New Canvas Note"
+              title={tr('notes.newCanvasNote')}
               className="p-1.5 rounded-lg bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
             >
               <PenLine className="w-3.5 h-3.5" />
@@ -171,12 +176,12 @@ export default function Notepad() {
         {/* Search */}
         <div className="px-3 py-2 border-b border-border">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search notes..."
-              className="pl-8 h-8 text-xs bg-muted border-0"
+              placeholder={tr('common.searchNotes')}
+              className="ps-8 h-8 text-xs bg-muted border-0"
             />
           </div>
         </div>
@@ -186,7 +191,7 @@ export default function Notepad() {
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 text-muted-foreground px-4 text-center">
               <BookOpen className="w-8 h-8 opacity-20 mb-2" />
-              <p className="text-xs">{search ? 'No notes found' : 'No notes yet. Create your first note!'}</p>
+              <p className="text-xs">{search ? tr('notes.noNotesFound') : tr('notes.noNotesYetCreateYourFirstNote')}</p>
             </div>
           ) : (
             filtered.map(note => (
@@ -213,11 +218,11 @@ export default function Notepad() {
                   onChange={e => setEditTitle(e.target.value)}
                   onBlur={() => updateMutation.mutate({ id: selectedNote.id, data: { title: editTitle } })}
                   className="flex-1 text-sm font-semibold bg-transparent border-0 outline-none text-foreground"
-                  placeholder="Note title..."
+                  placeholder={tr('common.noteTitle')}
                 />
                 <button
                   onClick={() => setDeleteTarget(selectedNote)}
-                  className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-chart-5 hover:bg-muted transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -231,18 +236,16 @@ export default function Notepad() {
               {/* Text note top bar */}
               <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
                 <div className="flex items-center gap-2">
-                  {saving && <span className="text-xs text-muted-foreground">Saving...</span>}
+                  {saving && <span className="text-xs text-muted-foreground">{tr('common.saving')}</span>}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleBlurSave}
                     className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
-                  >
-                    Save
-                  </button>
+                  >{tr('common.save')}</button>
                   <button
                     onClick={() => setDeleteTarget(selectedNote)}
-                    className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
+                    className="p-1.5 rounded-lg text-muted-foreground hover:text-chart-5 hover:bg-muted transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -264,21 +267,19 @@ export default function Notepad() {
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground gap-4">
             <BookOpen className="w-14 h-14 opacity-15" />
-            <p className="text-base font-medium">Select a note</p>
-            <p className="text-sm text-muted-foreground">Choose a note from the list or create a new one</p>
+            <p className="text-base font-medium">{tr('notes.selectANote')}</p>
+            <p className="text-sm text-muted-foreground">{tr('notes.chooseANoteFromTheListOr')}</p>
             <div className="flex items-center gap-3 mt-2">
               <button
                 onClick={() => createNew('text')}
                 className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
               >
-                <FileText className="w-4 h-4" /> Text Note
-              </button>
+                <FileText className="w-4 h-4" /> {tr('notes.textNote')}</button>
               <button
                 onClick={() => createNew('canvas')}
                 className="flex items-center gap-2 px-4 py-2 bg-muted text-foreground rounded-lg text-sm font-medium hover:bg-muted/80 transition-colors border border-border"
               >
-                <PenLine className="w-4 h-4" /> Canvas Note
-              </button>
+                <PenLine className="w-4 h-4" /> {tr('notes.canvasNote')}</button>
             </div>
           </div>
         )}

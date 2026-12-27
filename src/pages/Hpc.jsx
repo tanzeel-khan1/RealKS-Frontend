@@ -1,3 +1,6 @@
+import { displayLocale } from '@/i18n/dates';
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '@/api/apiClient';
@@ -5,6 +8,7 @@ import { Plus, Sparkles, Target, CalendarDays, User, Clock3, Pencil, Trash2 } fr
 import DeleteConfirmDialog from '@/components/ui/DeleteConfirmDialog';
 
 export default function Hpc() {
+  const { t: tr } = useTranslation();
   const outletContext = useOutletContext() || {};
   const { activeCompany } = outletContext;
   const companyId = activeCompany?.id || activeCompany?._id || api.auth.getActiveCompanyId();
@@ -112,9 +116,7 @@ export default function Hpc() {
 
   if (!companyId) {
     return (
-      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-        Select a company to manage HPC initiatives.
-      </div>
+      <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{tr('initiatives.selectACompanyToManageHPCInitiatives')}</div>
     );
   }
 
@@ -123,24 +125,22 @@ export default function Hpc() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-primary">
           <Sparkles className="h-5 w-5" />
-          <h1 className="text-2xl font-semibold">HPC (High Performance Center)</h1>
+          <h1 className="text-2xl font-semibold">{tr('initiatives.hPCHighPerformanceCenter')}</h1>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Track High Performance Center initiatives, owners, priorities and milestones for this company.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr('initiatives.trackHighPerformanceCenterInitiativesOwnersPriorities')}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Total HPCs</p>
+        <div className="rounded-2xl border bg-card p-6">
+          <p className="text-sm text-muted-foreground">{tr('initiatives.totalHPCs')}</p>
           <p className="text-2xl font-semibold">{stats.total}</p>
         </div>
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Active</p>
+        <div className="rounded-2xl border bg-card p-6">
+          <p className="text-sm text-muted-foreground">{tr('common.active')}</p>
           <p className="text-2xl font-semibold">{stats.active}</p>
         </div>
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground">Planned</p>
+        <div className="rounded-2xl border bg-card p-6">
+          <p className="text-sm text-muted-foreground">{tr('initiatives.planned')}</p>
           <p className="text-2xl font-semibold">{stats.planned}</p>
         </div>
       </div>
@@ -148,23 +148,21 @@ export default function Hpc() {
       <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-3">
           {items.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-              No HPC initiatives added yet.
-            </div>
+            <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{tr('initiatives.noHPCInitiativesAddedYet')}</div>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="rounded-xl border bg-card p-4 shadow-sm">
+              <div key={item.id} className="rounded-2xl border bg-card p-6 shadow-sm">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <Target className="h-4 w-4 text-primary" />
                       <h3 className="font-semibold">{item.title}</h3>
                     </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{item.full_form || 'High Performance Center'}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{item.description || 'No description provided.'}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{item.full_form || tr('initiatives.highPerformanceCenter')}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{item.description || tr('initiatives.noDescriptionProvided')}</p>
                   </div>
                   <div className="flex items-center gap-2 self-start">
-                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{item.status}</span>
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{optionLabel(tr, item.status)}</span>
                     <button type="button" onClick={() => handleEdit(item)} className="rounded-lg border p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -174,50 +172,50 @@ export default function Hpc() {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                  <div className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> {item.focus_area || 'General focus'}</div>
-                  <div className="flex items-center gap-2"><User className="h-4 w-4" /> {item.owner || 'Unassigned'}</div>
-                  <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {item.target_date ? new Date(item.target_date).toLocaleDateString() : 'No target date'}</div>
-                  <div className="flex items-center gap-2"><Clock3 className="h-4 w-4" /> {item.priority || 'medium'} priority</div>
+                  <div className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> {item.focus_area || tr('initiatives.generalFocus')}</div>
+                  <div className="flex items-center gap-2"><User className="h-4 w-4" /> {item.owner || tr('initiatives.unassigned')}</div>
+                  <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {item.target_date ? new Date(item.target_date).toLocaleDateString(displayLocale()) : tr('initiatives.noTargetDate')}</div>
+                  <div className="flex items-center gap-2"><Clock3 className="h-4 w-4" /> {optionLabel(tr, item.priority || 'medium')} {tr('initiatives.priority')}</div>
                 </div>
               </div>
             ))
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-4 shadow-sm space-y-3">
+        <form onSubmit={handleSubmit} className="rounded-2xl border bg-card p-6 shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Plus className="h-4 w-4 text-primary" />
-              <h2 className="font-semibold">{editingId ? 'Edit HPC Initiative' : 'Add HPC Initiative'}</h2>
+              <h2 className="font-semibold">{editingId ? tr('initiatives.editHPCInitiative') : tr('initiatives.addHPCInitiative')}</h2>
             </div>
             {editingId ? (
-              <button type="button" onClick={resetForm} className="text-sm text-muted-foreground hover:text-foreground">Cancel</button>
+              <button type="button" onClick={resetForm} className="text-sm text-muted-foreground hover:text-foreground">{tr('common.cancel')}</button>
             ) : null}
           </div>
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Initiative title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Full form (default: High Performance Center)" value={form.full_form} onChange={(e) => setForm({ ...form, full_form: e.target.value })} />
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Short name" value={form.short_name} onChange={(e) => setForm({ ...form, short_name: e.target.value })} />
-          <textarea className="w-full rounded-lg border px-3 py-2 text-sm" rows="3" placeholder="Short description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Focus area" value={form.focus_area} onChange={(e) => setForm({ ...form, focus_area: e.target.value })} />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder={tr('initiatives.initiativeTitle')} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder={tr('initiatives.fullFormDefaultHighPerformanceCenter')} value={form.full_form} onChange={(e) => setForm({ ...form, full_form: e.target.value })} />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder={tr('initiatives.shortName')} value={form.short_name} onChange={(e) => setForm({ ...form, short_name: e.target.value })} />
+          <textarea className="w-full rounded-lg border px-3 py-2 text-sm" rows="3" placeholder={tr('initiatives.shortDescription')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder={tr('initiatives.focusArea')} value={form.focus_area} onChange={(e) => setForm({ ...form, focus_area: e.target.value })} />
           <div className="grid gap-3 md:grid-cols-2">
             <select className="w-full rounded-lg border px-3 py-2 text-sm" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-              <option value="planned">Planned</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
-              <option value="paused">Paused</option>
+              <option value="planned">{tr('initiatives.planned')}</option>
+              <option value="active">{tr('common.active')}</option>
+              <option value="completed">{tr('initiatives.completed')}</option>
+              <option value="paused">{tr('initiatives.paused')}</option>
             </select>
             <select className="w-full rounded-lg border px-3 py-2 text-sm" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
+              <option value="low">{tr('common.low')}</option>
+              <option value="medium">{tr('common.medium')}</option>
+              <option value="high">{tr('common.high')}</option>
+              <option value="critical">{tr('initiatives.critical')}</option>
             </select>
           </div>
-          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder="Owner" value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} />
+          <input className="w-full rounded-lg border px-3 py-2 text-sm" placeholder={tr('initiatives.owner')} value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} />
           <input type="date" className="w-full rounded-lg border px-3 py-2 text-sm" value={form.target_date} onChange={(e) => setForm({ ...form, target_date: e.target.value })} />
-          <textarea className="w-full rounded-lg border px-3 py-2 text-sm" rows="3" placeholder="Additional notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+          <textarea className="w-full rounded-lg border px-3 py-2 text-sm" rows="3" placeholder={tr('common.additionalNotes')} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           <button className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground" type="submit" disabled={loading}>
-            {loading ? 'Saving...' : editingId ? 'Update HPC Initiative' : 'Save HPC Initiative'}
+            {loading ? tr('common.saving') : editingId ? tr('initiatives.updateHPCInitiative') : tr('initiatives.saveHPCInitiative')}
           </button>
         </form>
       </div>

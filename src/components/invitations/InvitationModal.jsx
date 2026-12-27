@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +19,7 @@ import { Mail, Building2, UserCircle2, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 export default function InvitationModal({ invitations, onDone }) {
+  const { t: tr } = useTranslation();
   const [index, setIndex] = useState(0);
   const [agreed, setAgreed] = useState(false);
   const qc = useQueryClient();
@@ -43,7 +46,7 @@ export default function InvitationModal({ invitations, onDone }) {
       initial_investment: current.total_invested,
     }),
     onSuccess: () => {
-      toast.success("Invitation accepted! You now have access.");
+      toast.success(tr('invitations.invitationAcceptedYouNowHaveAccess'));
       qc.invalidateQueries(["companies"]);
       onDone();
       navigate('/personal', { replace: true });
@@ -54,7 +57,7 @@ export default function InvitationModal({ invitations, onDone }) {
   const rejectMutation = useMutation({
     mutationFn: () => api.invitations.reject(current.id || current._id),
     onSuccess: () => {
-      toast.info("Invitation declined.");
+      toast.info(tr('invitations.invitationDeclined'));
       advance();
     },
     onError: (e) => toast.error(e.message),
@@ -70,23 +73,20 @@ export default function InvitationModal({ invitations, onDone }) {
       <DialogContent className="max-w-lg max-h-[90vh] flex flex-col" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="w-5 h-5 text-primary" />
-            Company Invitation
-          </DialogTitle>
+            <Mail className="w-5 h-5 text-primary" />{tr('invitations.companyInvitation')}</DialogTitle>
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden flex flex-col gap-4">
           {invitations.length > 1 && (
-            <p className="text-xs text-muted-foreground text-right">
-              {index + 1} of {invitations.length} invitations
-            </p>
+            <p className="text-xs text-muted-foreground text-end">
+              {index + 1} {tr('common.of')} {invitations.length} {tr('invitations.invitations')}</p>
           )}
 
           {/* Company info */}
           <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 border">
             <Building2 className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-sm font-semibold">{company?.name || "A company"}</p>
+              <p className="text-sm font-semibold">{company?.name || tr('invitations.aCompany')}</p>
               {company?.industry && (
                 <p className="text-xs text-muted-foreground">{company.industry}</p>
               )}
@@ -96,8 +96,8 @@ export default function InvitationModal({ invitations, onDone }) {
           {/* Role */}
           <div className="flex items-center gap-2">
             <UserCircle2 className="w-4 h-4 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">You are invited as</span>
-            <Badge variant="secondary" className="capitalize">{current.role}</Badge>
+            <span className="text-sm text-muted-foreground">{tr('invitations.youAreInvitedAs')}</span>
+            <Badge variant="secondary" className="capitalize">{optionLabel(tr, current.role)}</Badge>
           </div>
 
           {/* Contract section */}
@@ -105,14 +105,14 @@ export default function InvitationModal({ invitations, onDone }) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Contract: {contract.title}</span>
+                <span className="text-sm font-medium">{tr('invitations.contract')} {contract.title}</span>
               </div>
               {contract.description && (
-                <p className="text-xs text-muted-foreground pl-6">{contract.description}</p>
+                <p className="text-xs text-muted-foreground ps-6">{contract.description}</p>
               )}
               <ScrollArea className="h-48 rounded-md border bg-muted/30 p-3">
                 <div className="text-xs leading-relaxed whitespace-pre-wrap font-mono">
-                  {contract.content || "No contract content provided."}
+                  {contract.content || tr('invitations.noContractContentProvided')}
                 </div>
               </ScrollArea>
 
@@ -125,13 +125,11 @@ export default function InvitationModal({ invitations, onDone }) {
                   onCheckedChange={(v) => setAgreed(!!v)}
                   className="mt-0.5"
                 />
-                <label htmlFor="agree-contract" className="text-sm leading-snug cursor-pointer select-none">
-                  I have read and agree to the terms of this contract.
-                </label>
+                <label htmlFor="agree-contract" className="text-sm leading-snug cursor-pointer select-none">{tr('invitations.iHaveReadAndAgreeToThe')}</label>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No contract attached to this invitation.</p>
+            <p className="text-sm text-muted-foreground">{tr('invitations.noContractAttachedToThisInvitation')}</p>
           )}
         </div>
 
@@ -139,12 +137,10 @@ export default function InvitationModal({ invitations, onDone }) {
         <div className="flex gap-2 pt-2 border-t">
           <Button
             variant="outline"
-            className="flex-1 text-destructive border-destructive/30 hover:bg-destructive/10"
+            className="flex-1 text-chart-5 border-destructive/30 hover:bg-destructive/10"
             onClick={() => rejectMutation.mutate()}
             disabled={rejectMutation.isPending || acceptMutation.isPending}
-          >
-            Decline
-          </Button>
+          >{tr('invitations.decline')}</Button>
           <Button
             className="flex-1"
             onClick={() => acceptMutation.mutate()}
@@ -154,7 +150,7 @@ export default function InvitationModal({ invitations, onDone }) {
               rejectMutation.isPending
             }
           >
-            {hasContract && !agreed ? "Agree to Contract First" : "Accept Invitation"}
+            {hasContract && !agreed ? tr('invitations.agreeToContractFirst') : tr('invitations.acceptInvitation')}
           </Button>
         </div>
       </DialogContent>

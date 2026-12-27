@@ -1,10 +1,13 @@
+import { useTranslation } from 'react-i18next';
+import ThemePicker from '@/components/ThemePicker';
 import React, { useEffect, useState } from "react";
 import api from "../../api/apiClient";
 import { toast } from "sonner";
-import { Search, Bell, Command, Menu, Sun, Moon, LogOut } from "lucide-react";
+import { Search, Bell, Command, Menu, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const Profile = () => {
+  const { t: tr } = useTranslation();
   const currentUser = api.auth.getUser();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -33,7 +36,7 @@ const Profile = () => {
       setSubscription(res.subscription || res.data?.subscription || null);
     } catch (error) {
       console.error(error);
-      toast.error("Subscription Has No load ❌");
+      toast.error(tr('profile.subscriptionHasNoLoad'));
     }
   };
 
@@ -50,9 +53,9 @@ const Profile = () => {
       });
       api.auth.setUser(res.user);
       setIsEditing(false);
-      toast.success("Profile updated successfully 🚀");
+      toast.success(tr('profile.profileUpdatedSuccessfully'));
     } catch (error) {
-      toast.error(error?.message || "Update failed ❌");
+      toast.error(error?.message || tr('notices.profileError'));
     } finally {
       setLoading(false);
     }
@@ -195,7 +198,7 @@ const Profile = () => {
 //               className="
 // absolute
 // -top-24
-// -right-24
+// -end-24
 // w-60
 // h-60
 // rounded-full
@@ -228,8 +231,8 @@ const Profile = () => {
 // shadow-xl
 
 // ring-2
-// ring-navy-400/30
-// dark:ring-navy-300/20
+// ring-primary/30
+// dark:ring-primary/20
 // ring-offset-2
 // ring-offset-white
 // dark:ring-offset-zinc-950
@@ -242,7 +245,7 @@ const Profile = () => {
 //                     className="
 // absolute
 // bottom-1
-// right-1
+// end-1
 
 // w-5
 // h-5
@@ -439,59 +442,42 @@ return (
       {/* TOP HEADER */}
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Account
-          </h1>
-          <p className="mt-1 text-sm sm:text-base text-gray-500 dark:text-gray-400">
-            Manage your profile and subscription details
-          </p>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{tr('common.account')}</h1>
+          <p className="mt-1 text-sm sm:text-base text-gray-500 dark:text-gray-400">{tr('profile.manageYourProfileAndSubscriptionDetails')}</p>
         </div>
 
         {/* THEME BUTTON */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => {
-            const isDark = document.documentElement.classList.toggle("dark");
-            localStorage.setItem("theme", isDark ? "dark" : "light");
-          }}
-          className="relative rounded-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 shadow-sm hover:shadow transition-all duration-200 shrink-0"
-        >
-          <Sun className="w-5 h-5 text-gray-900 dark:text-white rotate-0 scale-100 transition-all duration-300 dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute w-5 h-5 text-gray-900 dark:text-white rotate-90 scale-0 transition-all duration-300 dark:rotate-0 dark:scale-100" />
-        </Button>
+        <ThemePicker />
       </div>
 
       {/* WRAPPER (Grid removed to take full width) */}
       <div className="w-full">
         {/* PROFILE CARD */}
-        <div className="w-full relative overflow-hidden rounded-[28px] sm:rounded-[32px] border border-gray-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl shadow-xl p-6 sm:p-8">
+        <div className="w-full relative overflow-hidden rounded-[28px] sm:rounded-[32px] border border-border bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl shadow-xl p-6 sm:p-8">
           
           {/* Ambient Glow */}
-          <div className="absolute -top-24 -right-24 w-60 h-60 rounded-full bg-black/5 dark:bg-white/10 blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -end-24 w-60 h-60 rounded-full bg-black/5 dark:bg-white/10 blur-3xl pointer-events-none" />
 
           <div className="relative w-full">
             {/* User Profile Header */}
             <div className="flex items-center gap-5">
               <div className="relative shrink-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-gray-900 to-black dark:from-white dark:to-gray-200 flex items-center justify-center text-white dark:text-black text-2xl sm:text-3xl font-bold shadow-xl ring-2 ring-navy-400/30 dark:ring-navy-300/20 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-gray-900 to-black dark:from-white dark:to-gray-200 flex items-center justify-center text-white dark:text-black text-2xl sm:text-3xl font-bold shadow-xl ring-2 ring-primary/30 dark:ring-primary/20 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950">
                   {getInitials(formData.full_name)}
                 </div>
 
-                <span className="absolute bottom-0.5 right-0.5 w-4 h-4 sm:w-5 sm:h-5 bg-gray-900 dark:bg-white border-[3px] border-white dark:border-zinc-950 rounded-full shadow-sm" />
+                <span className="absolute bottom-0.5 end-0.5 w-4 h-4 sm:w-5 sm:h-5 bg-gray-900 dark:bg-white border-[3px] border-white dark:border-zinc-950 rounded-full shadow-sm" />
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
-                  {formData.full_name || "User"}
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground truncate">
+                  {formData.full_name || tr('common.user')}
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">
                   {formData.email}
                 </p>
                 <div className="pt-1">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-gray-900 dark:bg-white text-white dark:text-black text-xs font-semibold tracking-wide">
-                    Verified Account
-                  </span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-gray-900 dark:bg-white text-white dark:text-black text-xs font-semibold tracking-wide">{tr('profile.verifiedAccount')}</span>
                 </div>
               </div>
             </div>
@@ -499,8 +485,8 @@ return (
             {/* Input Form Fields */}
             <div className="mt-8 space-y-5 w-full">
               {[
-                { label: "Full Name", name: "full_name", type: "text" },
-                { label: "Email Address", name: "email", type: "email" },
+                { label: tr('profile.fullName'), name: "full_name", type: "text" },
+                { label: tr('profile.emailAddress'), name: "email", type: "email" },
               ].map((field) => (
                 <div key={field.name} className="space-y-1.5 w-full">
                   <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -513,7 +499,7 @@ return (
                     value={formData[field.name]}
                     onChange={handleChange}
                     disabled={!isEditing}
-                    className="w-full rounded-2xl px-4 sm:px-5 py-3.5 bg-gray-100 dark:bg-zinc-900 text-gray-900 dark:text-white border border-transparent disabled:opacity-75 disabled:cursor-not-allowed focus:border-gray-300 dark:focus:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:ring-4 focus:ring-gray-900/10 dark:focus:ring-white/10 outline-none transition-all duration-200"
+                    className="w-full rounded-2xl px-4 sm:px-5 py-3.5 bg-gray-100 dark:bg-zinc-900 text-foreground border border-transparent disabled:opacity-75 disabled:cursor-not-allowed focus:border-gray-300 dark:focus:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:ring-4 focus:ring-gray-900/10 dark:focus:ring-white/10 outline-none transition-all duration-200"
                   />
                 </div>
               ))}
@@ -525,9 +511,7 @@ return (
                 <button
                   onClick={() => setIsEditing(true)}
                   className="w-full rounded-2xl py-3.5 bg-black dark:bg-white text-white dark:text-black font-semibold shadow-md hover:shadow-lg hover:scale-[1.005] active:scale-[0.995] transition-all duration-200"
-                >
-                  Edit Profile
-                </button>
+                >{tr('profile.editProfile')}</button>
               ) : (
                 <>
                   <button
@@ -535,15 +519,13 @@ return (
                     disabled={loading}
                     className="flex-1 rounded-2xl py-3.5 bg-black dark:bg-white text-white dark:text-black font-semibold shadow-md hover:shadow-lg hover:scale-[1.005] active:scale-[0.995] disabled:opacity-50 transition-all duration-200"
                   >
-                    {loading ? "Saving..." : "Save Changes"}
+                    {loading ? tr('common.saving') : tr('common.saveChanges')}
                   </button>
 
                   <button
                     onClick={() => setIsEditing(false)}
                     className="px-6 rounded-2xl py-3.5 border border-gray-300 dark:border-zinc-700 text-gray-700 dark:text-white font-medium hover:bg-gray-50 dark:hover:bg-zinc-900 active:scale-[0.995] transition-all duration-200"
-                  >
-                    Cancel
-                  </button>
+                  >{tr('common.cancel')}</button>
                 </>
               )}
             </div>

@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from "react";
 import {
   useNavigate,
@@ -6,7 +8,9 @@ import {
 } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/apiClient";
+import { CURRENCIES } from "@/lib/currency";
 import { motion } from "framer-motion";
+
 import {
   Building2,
   CheckCircle,
@@ -37,6 +41,7 @@ const STEPS = [
 ];
 
 export default function CreateCompany() {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { setActiveCompany } = useOutletContext();
@@ -99,10 +104,8 @@ export default function CreateCompany() {
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Progress */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Create Company</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Set up your workspace in minutes
-        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('common.createCompany')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{tr('createCompany.setUpYourWorkspaceInMinutes')}</p>
         <Progress value={progress} className="mt-4 h-1.5" />
         <div className="flex justify-between mt-3">
           {STEPS.map((s, i) => (
@@ -111,7 +114,7 @@ export default function CreateCompany() {
               className={`flex items-center gap-1.5 text-xs font-medium ${i <= step ? "text-primary" : "text-muted-foreground"}`}
             >
               <s.icon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{s.label}</span>
+              <span className="hidden sm:inline">{optionLabel(tr, s.label)}</span>
             </div>
           ))}
         </div>
@@ -127,40 +130,40 @@ export default function CreateCompany() {
         {/* STEP 0: Company Info */}
         {step === 0 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Company Information</h2>
+            <h2 className="text-lg font-semibold">{tr('createCompany.companyInformation')}</h2>
             <div>
-              <Label>Company Name *</Label>
+              <Label>{tr('createCompany.companyName')}</Label>
               <Input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Acme Corp"
+                placeholder={tr('createCompany.acmeCorp')}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Industry</Label>
+                <Label>{tr('common.industry')}</Label>
                 <Input
                   value={form.industry}
                   onChange={(e) =>
                     setForm({ ...form, industry: e.target.value })
                   }
-                  placeholder="Technology"
+                  placeholder={tr('createCompany.technology')}
                 />
               </div>
               <div>
-                <Label>Country</Label>
+                <Label>{tr('common.country')}</Label>
                 <Input
                   value={form.country}
                   onChange={(e) =>
                     setForm({ ...form, country: e.target.value })
                   }
-                  placeholder="United States"
+                  placeholder={tr('createCompany.unitedStates')}
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Currency</Label>
+                <Label>{tr('common.currency')}</Label>
                 <Select
                   value={form.currency}
                   onValueChange={(v) => setForm({ ...form, currency: v })}
@@ -180,7 +183,7 @@ export default function CreateCompany() {
                 </Select>
               </div>
               <div>
-                <Label>Fiscal Year Start</Label>
+                <Label>{tr('createCompany.fiscalYearStart')}</Label>
                 <Select
                   value={form.fiscal_year_start}
                   onValueChange={(v) =>
@@ -193,7 +196,7 @@ export default function CreateCompany() {
                   <SelectContent>
                     {["January", "April", "July", "October"].map((m) => (
                       <SelectItem key={m} value={m}>
-                        {m}
+                        {optionLabel(tr, m)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -201,13 +204,13 @@ export default function CreateCompany() {
               </div>
             </div>
             <div>
-              <Label>Description</Label>
+              <Label>{tr('common.description')}</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
-                placeholder="Brief description"
+                placeholder={tr('createCompany.briefDescription')}
                 rows={3}
               />
             </div>
@@ -220,11 +223,8 @@ export default function CreateCompany() {
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-primary" />
             </div>
-            <h2 className="text-xl font-bold">Company Created!</h2>
-            <p className="text-sm text-muted-foreground mt-3">
-              Your workspace is ready. Start adding investors and tracking
-              finances.
-            </p>
+            <h2 className="text-xl font-bold">{tr('createCompany.companyCreated')}</h2>
+            <p className="text-sm text-muted-foreground mt-3">{tr('createCompany.yourWorkspaceIsReadyStartAddingInvestors')}</p>
             <Button
               onClick={() =>
                 navigate("/personal", {
@@ -233,8 +233,7 @@ export default function CreateCompany() {
                 })
               }
               className="mt-6 gap-2"
-            >
-              Go to Dashboard <ArrowRight className="w-4 h-4" />
+            >{tr('createCompany.goToDashboard')} <ArrowRight className="w-4 h-4" />
             </Button>
           </div>
         )}
@@ -249,11 +248,9 @@ export default function CreateCompany() {
             >
               {createMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" /> Creating...
-                </>
+                  <Loader2 className="w-4 h-4 animate-spin me-2" /> {tr('common.creating')}</>
               ) : (
-                <>
-                  Create Company <ArrowRight className="w-4 h-4 ml-2" />
+                <>{tr('common.createCompany')} <ArrowRight className="w-4 h-4 ms-2" />
                 </>
               )}
             </Button>
@@ -261,24 +258,18 @@ export default function CreateCompany() {
 
           <Dialog open={showLimitModal} onOpenChange={setShowLimitModal}>
             <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
-              <div className="relative overflow-hidden bg-[#0d1530] px-6 py-8 text-center">
+              <div className="relative overflow-hidden bg-hero px-6 py-8 text-center">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(58,86,194,0.15),transparent_55%)]" />
-                <div className="relative mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5b7ad4] via-[#3a56c2] to-[#1e2d63] shadow-[0_10px_30px_-8px_rgba(37,58,140,0.8)]">
+                <div className="relative mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-sm">
                   <Building2 className="h-6 w-6 text-white" />
                 </div>
-                <h2 className="relative text-xl font-semibold text-white">
-                  One company per account
-                </h2>
+                <h2 className="relative text-xl font-semibold text-white">{tr('createCompany.oneCompanyPerAccount')}</h2>
               </div>
               <div className="px-6 py-6">
-                <p className="text-sm leading-6 text-muted-foreground">
-                  You can only create one company with this email address. You already have an active workspace, so you cannot create another company from this account.
-                </p>
+                <p className="text-sm leading-6 text-muted-foreground">{tr('createCompany.youCanOnlyCreateOneCompanyWith')}</p>
               </div>
               <DialogFooter className="gap-2 border-t border-border px-6 py-4 sm:justify-between">
-                <Button variant="outline" onClick={() => setShowLimitModal(false)}>
-                  Close
-                </Button>
+                <Button variant="outline" onClick={() => setShowLimitModal(false)}>{tr('common.close')}</Button>
                 <Button
                   onClick={() => {
                     setShowLimitModal(false);
@@ -287,9 +278,7 @@ export default function CreateCompany() {
                       state: { activeSection: "companies" },
                     });
                   }}
-                >
-                  Go to my workspace
-                </Button>
+                >{tr('createCompany.goToMyWorkspace')}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

@@ -1,63 +1,51 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import en from './locales/en.json';
-import ar from './locales/ar.json';
+import React, { useLayoutEffect } from 'react';
+import i18n from 'i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+import { initReactI18next, I18nextProvider, useTranslation } from 'react-i18next';
+import { DirectionProvider } from '@radix-ui/react-direction';
+import en from './locales/en/translation.json';
+import ar from './locales/ar/translation.json';
 
-const translations = { en, ar };
+i18n.use(LanguageDetector).use(initReactI18next).init({
+  resources: { en: { translation: en }, ar: { translation: ar } },
+  supportedLngs: ['en', 'ar'],
+  fallbackLng: 'en',
+  load: 'languageOnly',
+  initImmediate: false,
+  detection: {
+    order: ['localStorage', 'navigator'],
+    lookupLocalStorage: 'language',
+    caches: ['localStorage'],
+    convertDetectedLanguage: code => code.split('-')[0].toLowerCase(),
+  },
+  interpolation: { escapeValue: false },
+});
 
-const LanguageContext = createContext();
+export function useLanguage() {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || 'en';
+  const setLanguage = lang => i18n.changeLanguage(lang);
+  return { t, language, setLanguage, toggleLanguage: () => setLanguage(language === 'ar' ? 'en' : 'ar') };
+}
 
-export const LanguageProvider = ({ children }) => {
-  const [language, setLanguage] = useState(() => {
-    const saved = localStorage.getItem('language');
-    return saved || 'en';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('language', language);
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+export function LanguageProvider({ children }) {
+  const { language } = useLanguage();
+  const dir = language === 'ar' ? 'rtl' : 'ltr';
+  useLayoutEffect(() => {
     document.documentElement.lang = language;
-  }, [language]);
-
-  const t = (key) => {
-    const keys = key.split('.');
-    let value = translations[language];
-    for (let i = 0; i < keys.length; i++) {
-      if (value && typeof value === 'object') {
-        value = value[keys[i]];
-      } else {
-        value = undefined;
-      }
-    }
-    if (value === undefined) {
-      // fallback to en
-      let fallback = translations.en;
-      for (let i = 0; i < keys.length; i++) {
-        if (fallback && typeof fallback === 'object') {
-          fallback = fallback[keys[i]];
-        } else {
-          fallback = undefined;
-        }
-      }
-      return fallback || key;
-    }
-    return value;
-  };
-
-  const toggleLanguage = () => {
-    setLanguage((prev) => (prev === 'en' ? 'ar' : 'en'));
-  };
+    document.documentElement.dir = dir;
+  }, [language, dir]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, toggleLanguage }}>
-      {children}
-    </LanguageContext.Provider>
+    <I18nextProvider i18n={i18n}>
+      <DirectionProvider dir={dir}>{children}</DirectionProvider>
+    </I18nextProvider>
   );
-};
+}
 
-export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) {
-    throw new Error('useLanguage must be used within LanguageProvider');
-  }
-  return context;
-};
+// Only use for system-defined options. Never localize free-form record text.
+export function optionLabel(t, value) {
+  return value && Object.hasOwn(en.options, value)
+    ? t('options.' + value)
+    : value;
+}

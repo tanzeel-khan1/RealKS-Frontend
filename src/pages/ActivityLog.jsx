@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Receipt, FileText, Users, FolderOpen, DollarSign, CheckCircle, Shield } from 'lucide-react';
 import TableSkeleton from '@/components/ui/TableSkeleton';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 import DeleteActivity from './DeleteActivity';
 
 const iconMap = {
@@ -19,6 +20,7 @@ const iconMap = {
 };
 
 export default function ActivityLog() {
+  const { t: tr } = useTranslation();
   const { activeCompany, currentUser } = useOutletContext();
   const companyId = activeCompany?.id;
 
@@ -35,10 +37,8 @@ export default function ActivityLog() {
   <div className="space-y-6">
     <div className="flex items-start justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Activity Log</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Complete audit trail of all actions
-        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('activity.activityLog')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{tr('activity.completeAuditTrailOfAllActions')}</p>
       </div>
       <DeleteActivity />
     </div>
@@ -51,7 +51,7 @@ export default function ActivityLog() {
           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
             <CheckCircle className="w-5 h-5 text-muted-foreground" />
           </div>
-          <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
+          <p className="text-sm text-muted-foreground">{tr('activity.noActivityRecordedYet')}</p>
         </div>
       ) : (
         <div className="divide-y divide-border/70">
@@ -100,17 +100,13 @@ export default function ActivityLog() {
                     <div className="flex flex-wrap gap-2 mt-3">
                       {a.old_value && (
                         <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-muted border border-border/60 text-muted-foreground">
-                          <span className="text-[10px] uppercase tracking-wide font-semibold opacity-60">
-                            Before
-                          </span>
+                          <span className="text-[10px] uppercase tracking-wide font-semibold opacity-60">{tr('activity.before')}</span>
                           {a.old_value}
                         </span>
                       )}
                       {a.new_value && (
                         <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-foreground/5 border border-border/60 text-foreground font-medium">
-                          <span className="text-[10px] uppercase tracking-wide font-semibold opacity-60">
-                            After
-                          </span>
+                          <span className="text-[10px] uppercase tracking-wide font-semibold opacity-60">{tr('activity.after')}</span>
                           {a.new_value}
                         </span>
                       )}

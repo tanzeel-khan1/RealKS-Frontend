@@ -1,3 +1,6 @@
+import { displayLocale } from '@/i18n/dates';
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
 import api from "@/api/apiClient";
 import { toast } from "sonner";
@@ -52,6 +55,7 @@ const inputClass =
 const labelClass = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted-foreground";
 
 const Event = () => {
+  const { t: tr } = useTranslation();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -78,7 +82,7 @@ const Event = () => {
       setEvents(Array.isArray(data) ? data : data?.data || []);
     } catch (error) {
       console.log(error);
-      toast.error("Failed to load events");
+      toast.error(tr('events.failedToLoadEvents'));
     } finally {
       setLoading(false);
     }
@@ -111,7 +115,7 @@ const Event = () => {
 
   const openInvestorInvitePanel = async () => {
     if (!companyId) {
-      toast.error("Please select a company first");
+      toast.error(tr('events.pleaseSelectACompanyFirst'));
       return;
     }
 
@@ -125,7 +129,7 @@ const Event = () => {
       setSelectedInvestorIds((prev) => (prev.length ? prev : form.attendees || []));
     } catch (error) {
       console.log(error);
-      toast.error("Failed to load investors");
+      toast.error(tr('events.failedToLoadInvestors'));
     } finally {
       setLoadingInvestors(false);
     }
@@ -141,7 +145,7 @@ const Event = () => {
 
   const sendInvestorInvites = async () => {
     if (!selectedInvestorIds.length) {
-      toast.error("Select at least one investor to invite");
+      toast.error(tr('events.selectAtLeastOneInvestorToInvite'));
       return;
     }
 
@@ -153,7 +157,7 @@ const Event = () => {
     const recipients = selectedInvestors.filter((investor) => investor.user_email);
 
     if (!recipients.length) {
-      toast.error("No valid investor email found");
+      toast.error(tr('events.noValidInvestorEmailFound'));
       return;
     }
 
@@ -185,10 +189,10 @@ const Event = () => {
 
       setForm((prev) => ({ ...prev, attendees: selectedInvestorIds }));
       setInvitePanelOpen(false);
-      toast.success(`Invites sent to ${recipients.length} investor(s)`);
+      toast.success(tr('notices.invitesSent', { count: recipients.length }));
     } catch (error) {
       console.log(error);
-      toast.error("Failed to send invites");
+      toast.error(tr('events.failedToSendInvites'));
     } finally {
       setInviting(false);
     }
@@ -196,7 +200,7 @@ const Event = () => {
 
   const saveEvent = async () => {
     if (!form.title.trim()) {
-      toast.error("Title is required");
+      toast.error(tr('events.titleIsRequired'));
       return;
     }
 
@@ -210,10 +214,10 @@ const Event = () => {
 
       if (editId) {
         await api.entities.Event.update(editId, payload);
-        toast.success("Event updated successfully");
+        toast.success(tr('events.eventUpdatedSuccessfully'));
       } else {
         await api.entities.Event.create(payload);
-        toast.success("Event created successfully");
+        toast.success(tr('events.eventCreatedSuccessfully'));
       }
 
       setOpen(false);
@@ -221,7 +225,7 @@ const Event = () => {
       loadEvents();
     } catch (error) {
       console.log(error);
-      toast.error(error.message || "Operation failed");
+      toast.error(error.message || tr('notices.failed'));
     }
   };
 
@@ -251,12 +255,12 @@ const Event = () => {
     try {
       setDeleting(true);
       await api.entities.Event.delete(deleteTarget._id || deleteTarget.id);
-      toast.success("Event deleted successfully");
+      toast.success(tr('events.eventDeletedSuccessfully'));
       setDeleteTarget(null);
       loadEvents();
     } catch (error) {
       console.log(error);
-      toast.error("Delete failed");
+      toast.error(tr('events.deleteFailed'));
     } finally {
       setDeleting(false);
     }
@@ -273,10 +277,8 @@ const Event = () => {
       {/* Header */}
       <div className="mb-8 flex items-center justify-between border-b border-border pb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight"> UpComing Event's</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage meetings, deadlines, and payouts in one place.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight"> {tr('events.upComingEventS')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{tr('events.manageMeetingsDeadlinesAndPayoutsInOne')}</p>
         </div>
 
         <Dialog
@@ -287,25 +289,23 @@ const Event = () => {
           }}
         >
           <DialogTrigger asChild>
-            <button className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-80">
-              + Create Event
-            </button>
+            <button className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:opacity-80">{tr('events.createEvent')}</button>
           </DialogTrigger>
 
           <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto border border-border bg-background p-6">
             <DialogHeader>
               <DialogTitle className="text-lg font-semibold">
-                {editId ? "Update Event" : "Create Event"}
+                {editId ? tr('events.updateEvent') : tr('events.createEventLabel')}
               </DialogTitle>
             </DialogHeader>
 
             <div className="mt-4 space-y-5">
               {/* Basic info */}
               <div>
-                <label className={labelClass}>Title</label>
+                <label className={labelClass}>{tr('common.title')}</label>
                 <input
                   name="title"
-                  placeholder="e.g. Q3 Investor Sync"
+                  placeholder={tr('events.eGQ3InvestorSync')}
                   className={inputClass}
                   value={form.title}
                   onChange={handleChange}
@@ -313,7 +313,7 @@ const Event = () => {
               </div>
 
               <div>
-                <label className={labelClass}>Type</label>
+                <label className={labelClass}>{tr('events.type')}</label>
                 <select
                   name="type"
                   className={inputClass}
@@ -321,16 +321,16 @@ const Event = () => {
                   onChange={handleChange}
                 >
                   {EVENT_TYPES.map((type) => (
-                    <option key={type}>{type}</option>
+                    <option key={type} value={type}>{optionLabel(tr, type)}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className={labelClass}>Description</label>
+                <label className={labelClass}>{tr('common.description')}</label>
                 <textarea
                   name="description"
-                  placeholder="Add any relevant details"
+                  placeholder={tr('events.addAnyRelevantDetails')}
                   rows={3}
                   className={`${inputClass} resize-none`}
                   value={form.description}
@@ -341,7 +341,7 @@ const Event = () => {
               {/* Date & time */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className={labelClass}>Date</label>
+                  <label className={labelClass}>{tr('common.date')}</label>
                   <input
                     type="date"
                     name="date"
@@ -351,7 +351,7 @@ const Event = () => {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Start Time</label>
+                  <label className={labelClass}>{tr('events.startTime')}</label>
                   <input
                     type="time"
                     name="startTime"
@@ -361,7 +361,7 @@ const Event = () => {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>End Time</label>
+                  <label className={labelClass}>{tr('events.endTime')}</label>
                   <input
                     type="time"
                     name="endTime"
@@ -374,22 +374,22 @@ const Event = () => {
 
               {/* Mode & location */}
               <div>
-                <label className={labelClass}>Mode</label>
+                <label className={labelClass}>{tr('events.mode')}</label>
                 <select
                   name="mode"
                   className={inputClass}
                   value={form.mode}
                   onChange={handleChange}
                 >
-                  <option>Online</option>
-                  <option>Offline</option>
-                  <option>Hybrid</option>
+                  <option value="Online">{optionLabel(tr, "Online")}</option>
+                  <option value="Offline">{optionLabel(tr, "Offline")}</option>
+                  <option value="Hybrid">{optionLabel(tr, "Hybrid")}</option>
                 </select>
               </div>
 
               {form.mode !== "Offline" && (
                 <div>
-                  <label className={labelClass}>Meeting Link</label>
+                  <label className={labelClass}>{tr('events.meetingLink')}</label>
                   <input
                     name="meetingLink"
                     placeholder="https://..."
@@ -402,10 +402,10 @@ const Event = () => {
 
               {form.mode !== "Online" && (
                 <div>
-                  <label className={labelClass}>Location</label>
+                  <label className={labelClass}>{tr('events.location')}</label>
                   <input
                     name="location"
-                    placeholder="Venue or address"
+                    placeholder={tr('events.venueOrAddress')}
                     className={inputClass}
                     value={form.location}
                     onChange={handleChange}
@@ -416,20 +416,20 @@ const Event = () => {
               {/* Reminder & status */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>Reminder</label>
+                  <label className={labelClass}>{tr('events.reminder')}</label>
                   <select
                     className={inputClass}
                     value={form.reminder.before}
                     onChange={(e) => handleReminderChange(e.target.value)}
                   >
                     {REMINDER_OPTIONS.map((option) => (
-                      <option key={option}>{option}</option>
+                      <option key={option} value={option}>{optionLabel(tr, option)}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className={labelClass}>Status</label>
+                  <label className={labelClass}>{tr('common.status')}</label>
                   <select
                     name="status"
                     className={inputClass}
@@ -437,7 +437,7 @@ const Event = () => {
                     onChange={handleChange}
                   >
                     {STATUS_OPTIONS.map((status) => (
-                      <option key={status}>{status}</option>
+                      <option key={status} value={status}>{optionLabel(tr, status)}</option>
                     ))}
                   </select>
                 </div>
@@ -446,26 +446,24 @@ const Event = () => {
               <div className="rounded-lg border border-dashed border-border p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium">Invite investors</p>
-                    <p className="text-xs text-muted-foreground">
-                      See company investors and send them an email invite for this event.
-                    </p>
+                    <p className="text-sm font-medium">{tr('events.inviteInvestors')}</p>
+                    <p className="text-xs text-muted-foreground">{tr('events.seeCompanyInvestorsAndSendThemAn')}</p>
                   </div>
                   <button
                     type="button"
                     onClick={openInvestorInvitePanel}
                     className="rounded-md border border-border px-3 py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-foreground hover:text-background"
                   >
-                    {invitePanelOpen ? "Refresh" : "Invite"}
+                    {invitePanelOpen ? tr('common.refresh') : tr('events.invite')}
                   </button>
                 </div>
 
                 {invitePanelOpen && (
                   <div className="space-y-2 rounded-md border border-border bg-background/60 p-3">
                     {loadingInvestors ? (
-                      <p className="text-sm text-muted-foreground">Loading investors…</p>
+                      <p className="text-sm text-muted-foreground">{tr('events.loadingInvestors')}</p>
                     ) : investors.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">No investors found for this company.</p>
+                      <p className="text-sm text-muted-foreground">{tr('events.noInvestorsFoundForThisCompany')}</p>
                     ) : (
                       <>
                         <div className="max-h-44 space-y-2 overflow-y-auto">
@@ -484,8 +482,8 @@ const Event = () => {
                                   className="mt-0.5"
                                 />
                                 <span>
-                                  <span className="font-medium">{investor.name || investor.user_name || "Investor"}</span>
-                                  <span className="block text-xs text-muted-foreground">{investor.user_email || "No email"}</span>
+                                  <span className="font-medium">{investor.name || investor.user_name || tr('events.investor')}</span>
+                                  <span className="block text-xs text-muted-foreground">{investor.user_email || tr('events.noEmail')}</span>
                                 </span>
                               </label>
                             );
@@ -497,7 +495,7 @@ const Event = () => {
                           disabled={inviting}
                           className="w-full rounded-md bg-foreground px-3 py-2 text-sm font-medium text-background transition hover:opacity-80 disabled:opacity-60"
                         >
-                          {inviting ? "Sending invites…" : "Send invites"}
+                          {inviting ? tr('events.sendingInvites') : tr('events.sendInvites')}
                         </button>
                       </>
                     )}
@@ -509,7 +507,7 @@ const Event = () => {
                 onClick={saveEvent}
                 className="w-full rounded-md bg-foreground py-2.5 text-sm font-medium text-background transition hover:opacity-80"
               >
-                {editId ? "Update Event" : "Save Event"}
+                {editId ? tr('events.updateEvent') : tr('events.saveEvent')}
               </button>
             </div>
           </DialogContent>
@@ -518,12 +516,10 @@ const Event = () => {
 
       {/* Event list */}
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading events…</p>
+        <p className="text-sm text-muted-foreground">{tr('events.loadingEvents')}</p>
       ) : events.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            No events yet. Create your first one to get started.
-          </p>
+          <p className="text-sm text-muted-foreground">{tr('events.noEventsYetCreateYourFirstOne')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -540,17 +536,17 @@ const Event = () => {
                       event.status
                     )}`}
                   >
-                    {event.status}
+                    {optionLabel(tr, event.status)}
                   </span>
                 </div>
 
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {event.type}
+                  {optionLabel(tr, event.type)}
                 </p>
 
                 {event.date && (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    {new Date(event.date).toLocaleDateString()}
+                    {new Date(event.date).toLocaleDateString(displayLocale())}
                     {event.startTime && ` · ${event.startTime}`}
                     {event.endTime && ` – ${event.endTime}`}
                   </p>
@@ -561,14 +557,10 @@ const Event = () => {
                 <button
                   onClick={() => editEvent({ ...event, id: event._id || event.id })}
                   className="flex-1 rounded-md border border-border py-1.5 text-xs font-medium transition hover:border-foreground hover:bg-foreground hover:text-background"
-                >
-                  Edit
-                </button>
+                >{tr('common.edit')}</button>
                 <button
                   onClick={() => setDeleteTarget(event)}
-className="flex-1 rounded-md border border-border text-white bg-red-600 py-1.5 text-xs font-medium transition-all hover:border-red-700 hover:bg-red-800  hover:shadow-lg hover:shadow-red-900/50"                >
-                  Delete
-                </button>
+className="flex-1 rounded-md border border-border text-white bg-red-600 py-1.5 text-xs font-medium transition-all hover:border-red-700 hover:bg-red-800  hover:shadow-lg hover:shadow-red-900/50"                >{tr('common.delete')}</button>
               </div>
             </div>
           ))}
@@ -584,29 +576,24 @@ className="flex-1 rounded-md border border-border text-white bg-red-600 py-1.5 t
       >
         <DialogContent className="max-w-sm border border-border bg-background p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">Delete event</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">{tr('events.deleteEvent')}</DialogTitle>
           </DialogHeader>
 
-          <p className="mt-2 text-sm text-muted-foreground">
-            Are you sure you want to delete{" "}
-            <span className="font-medium text-foreground">"{deleteTarget?.title}"</span>? This
-            action cannot be undone.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{tr('common.areYouSureYouWantToDelete')}{" "}
+            <span className="font-medium text-foreground">"{deleteTarget?.title}"</span>{tr('common.thisActionCannotBeUndone')}</p>
 
           <div className="mt-6 flex gap-3">
             <button
               onClick={() => setDeleteTarget(null)}
               disabled={deleting}
               className="flex-1 rounded-md border border-border py-2 text-sm font-medium transition hover:border-foreground disabled:opacity-50"
-            >
-              Cancel
-            </button>
+            >{tr('common.cancel')}</button>
             <button
               onClick={confirmDelete}
               disabled={deleting}
               className="flex-1 rounded-md bg-red-600 py-2 text-sm font-medium  transition hover:opacity-80 disabled:opacity-50"
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? tr('events.deleting') : tr('common.delete')}
             </button>
           </div>
         </DialogContent>

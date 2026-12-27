@@ -1,3 +1,6 @@
+import { optionLabel } from '@/i18n';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "@/api/apiClient";
@@ -12,6 +15,7 @@ import { toast } from "sonner";
 import axios from "axios";
 
 export default function Login() {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t } = useLanguage();
@@ -65,7 +69,7 @@ export default function Login() {
     else {
       await api.auth.register(form);
 
-      toast.success("OTP sent to email");
+      toast.success(tr('auth.oTPSentToEmail'));
 
       // ✅ ONLY redirect to OTP page
       navigate("/verify-otp", {
@@ -73,7 +77,7 @@ export default function Login() {
       });
     }
   } catch (err) {
-    toast.error(err.message || "Authentication failed");
+    toast.error(err.message || tr('notices.authError'));
   } finally {
     setLoading(false);
   }
@@ -95,7 +99,7 @@ export default function Login() {
   //     await checkUserAuth();
   //     navigate("/personal");
   //   } catch (err) {
-  //     toast.error(err.message || "Authentication failed");
+  //     toast.error(err.message || tr('notices.authError'));
   //   } finally {
   //     setLoading(false);
   //   }
@@ -123,38 +127,36 @@ export default function Login() {
     }
   };
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(58,86,194,0.16),transparent_50%)]" />
+    <div className="min-h-screen bg-background relative overflow-hidden pt-14">
+      <div className="absolute end-4 top-4 z-20"><LanguageSwitcher /></div>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(6,78,59,0.16),transparent_50%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(20,20,35,0.08),transparent_50%)]" />
 
-      <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#3a56c2]/20 blur-3xl" />
-      <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#1e2d63]/40 blur-3xl" />
+      <div className="absolute -top-24 -start-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
+      <div className="absolute -bottom-24 -end-24 h-96 w-96 rounded-full bg-hero/40 blur-3xl" />
 
       <div className="relative min-h-screen flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
         <div className="w-full max-w-5xl grid overflow-hidden rounded-3xl border border-border/60 bg-card/80 shadow-[0_1px_1px_rgba(15,23,42,0.02),0_16px_60px_-20px_rgba(15,23,42,0.25)] backdrop-blur-xl lg:grid-cols-2 relative">
           <div className="relative hidden lg:flex flex-col justify-between overflow-hidden p-10 text-white panel-hero">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(58,86,194,0.25),transparent_55%)]" />
-            <div className="pointer-events-none absolute -bottom-20 -right-16 h-64 w-64 rounded-full border-[26px] border-[#3a56c2]/10" />
-            <div className="pointer-events-none absolute top-1/3 right-8 h-24 w-24 rounded-full bg-[#3a56c2]/10 blur-2xl" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(6,78,59,0.25),transparent_55%)]" />
+            <div className="pointer-events-none absolute -bottom-20 -end-16 h-64 w-64 rounded-full border-[26px] border-primary/10" />
+            <div className="pointer-events-none absolute top-1/3 end-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
 
             <div className="relative">
               <div className="mb-12 flex items-center gap-3">
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b7ad4] via-[#3a56c2] to-[#1e2d63] shadow-[0_6px_16px_-10px_rgba(37,58,140,0.8)]">
-                  <span className="relative text-sm font-black text-white">R</span>
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-primary shadow-sm">
+                  <span className="relative text-sm font-black text-primary-foreground">R</span>
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="text-2xl font-bold tracking-tight">Ranvola</span>
-                  <span className="text-[9px] mt-1 uppercase tracking-[0.3em] text-[#3a56c2]/80">Realtor Suite</span>
+                  <span className="text-2xl sm:text-3xl font-bold tracking-tight">Ranvola</span>
+                  <span className="text-[9px] mt-1 uppercase tracking-[0.3em] text-gold">{tr('common.realtorSuite')}</span>
                 </div>
               </div>
 
               <div className="space-y-5">
-                <h2 className="max-w-md font-display text-5xl font-normal leading-[1.05] tracking-tight">
-                  Run your business with <em className="text-[#5b7ad4]">confidence</em>.
+                <h2 className="max-w-md font-display text-5xl font-normal leading-[1.05] tracking-tight">{tr('auth.runYourBusinessWith')} <em className="text-gold">{tr('auth.confidence')}</em>.
                 </h2>
-                <p className="max-w-md text-sm leading-6 text-white/60">
-                  The workspace built for realtors and brokers — clients, properties, deals and operations in one refined place.
-                </p>
+                <p className="max-w-md text-sm leading-6 text-white/80">{tr('auth.theWorkspaceBuiltForRealtorsAndBrokers')}</p>
               </div>
             </div>
 
@@ -165,14 +167,12 @@ export default function Login() {
                 "Documents, teams and every workflow",
               ].map((f) => (
                 <div key={f} className="relative flex items-center gap-3 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 backdrop-blur-sm">
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-[#3a56c2] shadow-[0_0_6px_rgba(58,86,194,0.8)]" />
-                  <p className="relative text-xs text-white/85">{f}</p>
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(6,78,59,0.8)]" />
+                  <p className="relative text-xs text-white/85">{optionLabel(tr, f)}</p>
                 </div>
               ))}
               <div className="relative rounded-2xl bg-white/[0.04] border border-white/10 p-5 backdrop-blur-sm mt-2">
-                <p className="relative font-display text-lg italic leading-relaxed text-white/90">
-                  "One workspace. Every workflow. Nothing slips through."
-                </p>
+                <p className="relative font-display text-lg italic leading-relaxed text-white/90">{tr('auth.oneWorkspaceEveryWorkflowNothingSlipsThrough')}</p>
               </div>
             </div>
           </div>
@@ -181,8 +181,8 @@ export default function Login() {
             <div className="w-full max-w-md">
               <div className="mb-8 flex items-center justify-between lg:hidden">
                 <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#5b7ad4] via-[#3a56c2] to-[#1e2d63] shadow-[0_4px_12px_-8px_rgba(37,58,140,0.8)]">
-                <span className="relative text-xs font-black text-white">R</span>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-sm">
+                <span className="relative text-xs font-black text-primary-foreground">R</span>
               </div>
                   <span className="text-xl font-bold">Ranvola</span>
                 </div>
@@ -209,9 +209,7 @@ export default function Login() {
                       ? "bg-card text-foreground shadow-sm border border-border"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                >
-                  Sign in
-                </button>
+                >{tr('auth.signIn')}</button>
 
                 <button
                   type="button"
@@ -221,22 +219,20 @@ export default function Login() {
                       ? "bg-card text-foreground shadow-sm border border-border"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                >
-                  Sign up
-                </button>
+                >{tr('auth.signUp')}</button>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 {!isLogin && (
                   <div className="space-y-2">
-                    <Label htmlFor="full_name">Full name</Label>
+                    <Label htmlFor="full_name">{tr('common.fullName')}</Label>
                     <Input
                       id="full_name"
                       value={form.full_name}
                       onChange={(e) => updateForm("full_name", e.target.value)}
                       required
                       disabled={loading}
-                      placeholder="John Doe"
+                      placeholder={tr('auth.johnDoe')}
                       autoComplete="name"
                       className="h-11 rounded-xl"
                     />
@@ -244,7 +240,7 @@ export default function Login() {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email address</Label>
+                  <Label htmlFor="email">{tr('common.emailAddress')}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -271,13 +267,13 @@ export default function Login() {
                       autoComplete={
                         isLogin ? "current-password" : "new-password"
                       }
-                      className="h-11 rounded-xl pr-20"
+                      className="h-11 rounded-xl pe-20"
                     />
 
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground hover:text-foreground"
                     >
                       {showPassword ? t('auth.hide') : t('auth.show')}
                     </button>

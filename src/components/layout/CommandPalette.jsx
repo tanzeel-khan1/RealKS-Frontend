@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -17,6 +19,7 @@ const commands = [
 ];
 
 export default function CommandPalette({ open, setOpen }) {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,14 +40,14 @@ export default function CommandPalette({ open, setOpen }) {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Type a command or search..." />
+      <CommandInput placeholder={tr('navigation.typeACommandOrSearch')} />
       <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Navigation">
+        <CommandEmpty>{tr('navigation.noResultsFound')}</CommandEmpty>
+        <CommandGroup heading={tr('common.navigation')}>
           {commands.map(cmd => (
             <CommandItem key={cmd.path} onSelect={() => runCommand(cmd.path)}>
-              <cmd.icon className="mr-2 h-4 w-4" />
-              {cmd.label}
+              <cmd.icon className="me-2 h-4 w-4" />
+              {optionLabel(tr, cmd.label)}
             </CommandItem>
           ))}
         </CommandGroup>

@@ -1,3 +1,5 @@
+import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { api } from '@/api/apiClient';
 import { connectSocket } from '@/lib/socket';
@@ -5,7 +7,7 @@ import {
   Send, Image, Smile, Mic, MicOff, Reply, Trash2, X,
   Search, Download, FileText, CheckCheck
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 
 const EMOJIS = ['😀','😂','😍','🥰','😎','😢','😡','👍','👎','❤️','🔥','🎉','💯','🙏','😮','😱','🤔','💪','👋','✅'];
 const QUICK_REACTIONS = ['❤️','😂','👍','😮','😢','🙏'];
@@ -13,7 +15,7 @@ const QUICK_REACTIONS = ['❤️','😂','👍','😮','😢','🙏'];
 function Avatar({ name, email, size = 9 }) {
   const label = name || email || '?';
   const initials = label.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
-  const colors = ['bg-blue-500','bg-navy-700','bg-purple-500','bg-pink-500','bg-orange-500','bg-cyan-500','bg-rose-500','bg-indigo-500'];
+  const colors = ['bg-blue-500','bg-primary','bg-purple-500','bg-pink-500','bg-orange-500','bg-cyan-500','bg-rose-500','bg-indigo-500'];
   const color = colors[(label.charCodeAt(0) || 0) % colors.length];
   return (
     <div className={`w-${size} h-${size} rounded-full ${color} flex items-center justify-center text-white font-bold text-xs flex-shrink-0 select-none`}>
@@ -33,8 +35,8 @@ function getDayLabel(day) {
   const today = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
   const yDate = new Date(now); yDate.setDate(now.getDate() - 1);
   const yStr = `${yDate.getFullYear()}-${pad(yDate.getMonth()+1)}-${pad(yDate.getDate())}`;
-  if (day === today) return 'Today';
-  if (day === yStr) return 'Yesterday';
+  if (day === today) return i18n.t('common.today');
+  if (day === yStr) return i18n.t('common.yesterday');
   return format(new Date(day + 'T12:00:00'), 'MMMM d, yyyy');
 }
 
@@ -51,6 +53,7 @@ function groupByDate(messages) {
 }
 
 export default function ChatBox({ roomId, currentUser, headerContent, onBack }) {
+  const { t: tr } = useTranslation();
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState('');
   const [showEmoji, setShowEmoji] = useState(false);
@@ -232,13 +235,13 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-card flex-shrink-0">
         {onBack && (
-          <button onClick={onBack} className="text-muted-foreground hover:text-foreground mr-1">
+          <button onClick={onBack} className="text-muted-foreground hover:text-foreground me-1">
             <X className="w-4 h-4" />
           </button>
         )}
         <div className="flex-1">{headerContent}</div>
         <div className="flex items-center gap-2">
-          <span className={`w-2 h-2 rounded-full ${connected ? 'bg-navy-500' : 'bg-yellow-500'}`} title={connected ? 'Connected' : 'Reconnecting...'} />
+          <span className={`w-2 h-2 rounded-full ${connected ? 'bg-primary' : 'bg-yellow-500'}`} title={connected ? tr('chat.connected') : tr('chat.reconnecting')} />
           <button onClick={() => setShowSearch(s => !s)} className={`p-2 rounded-lg hover:bg-muted transition-colors ${showSearch ? 'bg-muted' : ''}`}>
             <Search className="w-4 h-4 text-muted-foreground" />
           </button>
@@ -249,21 +252,21 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
       {showSearch && (
         <div className="px-4 py-2 border-b border-border bg-card flex-shrink-0">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
               autoFocus
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search messages..."
-              className="w-full pl-9 pr-4 py-1.5 text-sm bg-muted rounded-lg border-0 outline-none focus:ring-1 focus:ring-ring"
+              placeholder={tr('chat.searchMessages')}
+              className="w-full ps-9 pe-4 py-1.5 text-sm bg-muted rounded-lg border-0 outline-none focus:ring-1 focus:ring-ring"
             />
           </div>
-          {searchQuery && <p className="text-xs text-muted-foreground mt-1">{filteredMessages.length} result{filteredMessages.length !== 1 ? 's' : ''}</p>}
+          {searchQuery && <p className="text-xs text-muted-foreground mt-1">{tr('chat.count', { count: filteredMessages.length })}</p>}
         </div>
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-0.5" style={{ background: 'hsl(var(--background))' }}>
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-0.5" style={{ background: 'var(--bg-primary)' }}>
         {Object.entries(grouped).map(([day, dayMsgs]) => (
           <div key={day}>
             <div className="flex items-center gap-3 my-3">
@@ -293,18 +296,18 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
 
                   <div className={`relative max-w-[70%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                     {!isMe && !sameAsPrev && (
-                      <p className="text-[11px] font-semibold text-muted-foreground mb-0.5 ml-1">{msg.sender_name || msg.sender_email}</p>
+                      <p className="text-[11px] font-semibold text-muted-foreground mb-0.5 ms-1">{msg.sender_name || msg.sender_email}</p>
                     )}
 
                     {msg.reply_to_id && (
-                      <div className={`mb-1 px-3 py-1.5 rounded-xl text-xs border-l-2 border-primary bg-muted max-w-full ${isMe ? 'self-end' : 'self-start'}`}>
+                      <div className={`mb-1 px-3 py-1.5 rounded-xl text-xs border-s-2 border-primary bg-muted max-w-full ${isMe ? 'self-end' : 'self-start'}`}>
                         <p className="font-semibold text-primary truncate">{msg.reply_to_sender}</p>
                         <p className="text-muted-foreground truncate">{msg.reply_to_content?.slice(0, 60)}</p>
                       </div>
                     )}
 
                     <div className={`relative px-3 py-2 rounded-2xl text-sm leading-relaxed break-words
-                      ${isMe ? 'bg-primary text-primary-foreground rounded-br-sm' : 'bg-card border border-border text-foreground rounded-bl-sm'}`}
+                      ${isMe ? 'bg-primary text-primary-foreground rounded-ee-sm' : 'bg-card border border-border text-foreground rounded-es-sm'}`}
                     >
                       {msg.audio_url && (
                         <div className="flex items-center gap-2 min-w-[160px]">
@@ -315,7 +318,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
                       {msg.file_url && (
                         <a href={msg.file_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 underline hover:opacity-80">
                           <FileText className="w-4 h-4 flex-shrink-0" />
-                          <span className="text-sm truncate max-w-[160px]">{msg.file_name || 'Download file'}</span>
+                          <span className="text-sm truncate max-w-[160px]">{msg.file_name || tr('chat.downloadFile')}</span>
                           <Download className="w-3.5 h-3.5 flex-shrink-0" />
                         </a>
                       )}
@@ -344,7 +347,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
 
                     <p className={`text-[10px] text-muted-foreground mt-0.5 px-0.5 flex items-center gap-0.5 ${isMe ? 'justify-end' : ''}`}>
                       {formatMsgTime(msg.created_date || msg.createdAt)}
-                      {isMe && <CheckCheck className="w-3 h-3 text-blue-400 ml-0.5" />}
+                      {isMe && <CheckCheck className="w-3 h-3 text-blue-400 ms-0.5" />}
                     </p>
                   </div>
 
@@ -358,7 +361,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
                           <Smile className="w-3.5 h-3.5" />
                         </button>
                         {showReactionPicker === msgId && (
-                          <div className={`reaction-panel absolute z-20 bottom-8 ${isMe ? 'right-0' : 'left-0'} bg-card border border-border rounded-2xl shadow-xl p-2 flex gap-1`}>
+                          <div className={`reaction-panel absolute z-20 bottom-8 ${isMe ? 'end-0' : 'start-0'} bg-card border border-border rounded-2xl shadow-xl p-2 flex gap-1`}>
                             {QUICK_REACTIONS.map(e => (
                               <button key={e} onClick={() => handleReaction(msg, e)} className="text-xl hover:scale-125 transition-transform p-1 rounded-lg hover:bg-muted">{e}</button>
                             ))}
@@ -373,7 +376,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
                       </button>
                       {isMe && (
                         <button
-                          className="p-1.5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                          className="p-1.5 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-chart-5 transition-colors"
                           onClick={() => handleDelete(msgId)}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -392,8 +395,8 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
             <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">
               <Send className="w-6 h-6 opacity-40" />
             </div>
-            <p className="text-sm font-medium">No messages yet</p>
-            <p className="text-xs">Send the first message!</p>
+            <p className="text-sm font-medium">{tr('common.noMessagesYet')}</p>
+            <p className="text-xs">{tr('chat.sendTheFirstMessage')}</p>
           </div>
         )}
         <div ref={bottomRef} />
@@ -421,7 +424,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
               <Smile className="w-5 h-5" />
             </button>
             {showEmoji && (
-              <div className="emoji-panel absolute bottom-12 left-0 z-30 bg-card border border-border rounded-2xl shadow-xl p-3 w-72">
+              <div className="emoji-panel absolute bottom-12 start-0 z-30 bg-card border border-border rounded-2xl shadow-xl p-3 w-72">
                 <div className="grid grid-cols-10 gap-1">
                   {EMOJIS.map(e => (
                     <button key={e} onClick={() => { setMessage(m => m + e); inputRef.current?.focus(); }}
@@ -444,7 +447,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
               value={message}
               onChange={e => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Type a message..."
+              placeholder={tr('chat.typeAMessage')}
               rows={1}
               className="w-full px-4 py-2.5 text-sm bg-muted rounded-2xl border-0 outline-none resize-none focus:ring-1 focus:ring-ring leading-relaxed max-h-32 overflow-auto"
               style={{ minHeight: 40 }}
@@ -468,8 +471,7 @@ export default function ChatBox({ roomId, currentUser, headerContent, onBack }) 
         </div>
         {recording && (
           <p className="text-xs text-red-500 mt-1.5 flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" /> Recording... Release to send
-          </p>
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" /> {tr('chat.recordingReleaseToSend')}</p>
         )}
       </div>
     </div>

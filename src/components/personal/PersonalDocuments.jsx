@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/apiClient';
@@ -10,12 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 import { toast } from 'sonner';
 
 const CATEGORIES = ['legal', 'finance', 'contracts', 'hr', 'investments', 'tax', 'personal'];
 
 export default function PersonalDocuments({ currentUser }) {
+  const { t: tr } = useTranslation();
   const queryClient = useQueryClient();
   const [docDialog, setDocDialog] = useState(false);
   const [sectionDialog, setSectionDialog] = useState(false);
@@ -103,23 +106,21 @@ export default function PersonalDocuments({ currentUser }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Personal Documents</h1>
-          <p className="text-sm text-muted-foreground mt-1">Your private document vault</p>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('personal.personalDocuments')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{tr('personal.yourPrivateDocumentVault')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={openNewSection} className="gap-2">
-            <FolderPlus className="w-4 h-4" /> New Section
-          </Button>
+            <FolderPlus className="w-4 h-4" /> {tr('common.newSection')}</Button>
           <Button onClick={() => openDocDialog()} className="gap-2">
-            <Upload className="w-4 h-4" /> Upload Document
-          </Button>
+            <Upload className="w-4 h-4" /> {tr('common.uploadDocument')}</Button>
         </div>
       </div>
 
       {sections.length === 0 && documents.length === 0 && (
         <div className="text-center py-20 text-muted-foreground">
           <FolderOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">No documents yet. Create a section or upload a document.</p>
+          <p className="text-sm">{tr('personal.noDocumentsYetCreateASectionOr')}</p>
         </div>
       )}
 
@@ -130,21 +131,20 @@ export default function PersonalDocuments({ currentUser }) {
           return (
             <motion.div key={section.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-card border border-border rounded-xl overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3.5 bg-muted/40 border-b border-border">
-                <button onClick={() => toggleSection(section.id)} className="flex items-center gap-2 flex-1 text-left">
+                <button onClick={() => toggleSection(section.id)} className="flex items-center gap-2 flex-1 text-start">
                   {isCollapsed ? <ChevronRight className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                   <FolderOpen className="w-4 h-4 text-primary" />
                   <span className="font-semibold text-sm">{section.name}</span>
-                  <span className="text-xs text-muted-foreground ml-1">({sectionDocs.length})</span>
+                  <span className="text-xs text-muted-foreground ms-1">({sectionDocs.length})</span>
                 </button>
                 <div className="flex items-center gap-1">
                   <Button size="sm" variant="ghost" onClick={() => openDocDialog(section.id)} className="gap-1 text-xs h-7 px-2">
-                    <Plus className="w-3.5 h-3.5" /> Add Doc
-                  </Button>
+                    <Plus className="w-3.5 h-3.5" /> {tr('personal.addDoc')}</Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7"><MoreVertical className="w-3.5 h-3.5" /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => openEditSection(section)}><Pencil className="w-4 h-4 mr-2" />Edit Section</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive" onClick={() => deleteSectionMutation.mutate(section.id)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openEditSection(section)}><Pencil className="w-4 h-4 me-2" />{tr('common.editSection')}</DropdownMenuItem>
+                      <DropdownMenuItem className="text-chart-5" onClick={() => deleteSectionMutation.mutate(section.id)}><Trash2 className="w-4 h-4 me-2" />{tr('common.delete')}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
@@ -153,10 +153,9 @@ export default function PersonalDocuments({ currentUser }) {
                 <div className="p-4">
                   {sectionDocs.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">
-                      <p className="text-xs">No documents in this section.</p>
+                      <p className="text-xs">{tr('personal.noDocumentsInThisSection')}</p>
                       <Button size="sm" variant="outline" className="mt-2 gap-1 text-xs" onClick={() => openDocDialog(section.id)}>
-                        <Upload className="w-3.5 h-3.5" /> Upload
-                      </Button>
+                        <Upload className="w-3.5 h-3.5" /> {tr('common.upload')}</Button>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -175,7 +174,7 @@ export default function PersonalDocuments({ currentUser }) {
 
         {unsectionedDocs.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">Other Documents</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">{tr('personal.otherDocuments')}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <AnimatePresence>
                 {unsectionedDocs.map((doc, i) => (
@@ -190,14 +189,14 @@ export default function PersonalDocuments({ currentUser }) {
       {/* Section Dialog */}
       <Dialog open={sectionDialog} onOpenChange={closeSectionDialog}>
         <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>{editSection ? 'Edit Section' : 'New Section'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editSection ? tr('common.editSection') : tr('common.newSection')}</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div><Label>Section Name *</Label><Input value={sectionForm.name} onChange={e => setSectionForm({ ...sectionForm, name: e.target.value })} placeholder="e.g. Tax Documents" /></div>
-            <div><Label>Description</Label><Input value={sectionForm.description} onChange={e => setSectionForm({ ...sectionForm, description: e.target.value })} placeholder="Optional" /></div>
+            <div><Label>{tr('common.sectionName')}</Label><Input value={sectionForm.name} onChange={e => setSectionForm({ ...sectionForm, name: e.target.value })} placeholder={tr('personal.eGTaxDocuments')} /></div>
+            <div><Label>{tr('common.description')}</Label><Input value={sectionForm.description} onChange={e => setSectionForm({ ...sectionForm, description: e.target.value })} placeholder={tr('common.optional')} /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={closeSectionDialog}>Cancel</Button>
-            <Button onClick={handleSaveSection} disabled={!sectionForm.name.trim()}>{editSection ? 'Save' : 'Create'} Section</Button>
+            <Button variant="outline" onClick={closeSectionDialog}>{tr('common.cancel')}</Button>
+            <Button onClick={handleSaveSection} disabled={!sectionForm.name.trim()}>{editSection ? tr('common.save') : tr('common.create')} {tr('common.section')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -205,28 +204,28 @@ export default function PersonalDocuments({ currentUser }) {
       {/* Upload Dialog */}
       <Dialog open={docDialog} onOpenChange={closeDocDialog}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Upload Document</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr('common.uploadDocument')}</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Document name" /></div>
+            <div><Label>{tr('common.title')}</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={tr('personal.documentName')} /></div>
             {sections.length > 0 && (
-              <div><Label>Section</Label>
+              <div><Label>{tr('common.section')}</Label>
                 <Select value={form.section_id || 'none'} onValueChange={v => setForm({ ...form, section_id: v === 'none' ? '' : v })}>
-                  <SelectTrigger><SelectValue placeholder="No section" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={tr('common.noSection')} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No section</SelectItem>
+                    <SelectItem value="none">{tr('common.noSection')}</SelectItem>
                     {sections.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             )}
-            <div><Label>Category</Label>
+            <div><Label>{tr('common.category')}</Label>
               <Select value={form.category} onValueChange={v => setForm({ ...form, category: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}</SelectContent>
+                <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{optionLabel(tr, c)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div>
-              <Label>File</Label>
+              <Label>{tr('common.file')}</Label>
               <Input
                 type="file"
                 accept="image/*,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip"
@@ -235,16 +234,16 @@ export default function PersonalDocuments({ currentUser }) {
                   if (selectedFile?.type === 'application/pdf' || selectedFile?.name.toLowerCase().endsWith('.pdf')) {
                     e.target.value = '';
                     setFile(null);
-                    toast.info('PDF uploads are temporarily unavailable. Please try again later.');
+                    toast.info(tr('common.pDFUploadsAreTemporarilyUnavailablePleaseTry'));
                     return;
                   }
                   setFile(selectedFile || null);
                 }}
               />
-              <p className="text-xs text-muted-foreground mt-1">PDF uploads are temporarily unavailable.</p>
+              <p className="text-xs text-muted-foreground mt-1">{tr('common.pDFUploadsAreTemporarilyUnavailable')}</p>
             </div>
           </div>
-          <DialogFooter><Button onClick={handleUpload} disabled={uploading || !form.title}>{uploading ? 'Uploading...' : 'Upload'}</Button></DialogFooter>
+          <DialogFooter><Button onClick={handleUpload} disabled={uploading || !form.title}>{uploading ? tr('common.uploading') : tr('common.upload')}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
@@ -252,6 +251,7 @@ export default function PersonalDocuments({ currentUser }) {
 }
 
 function DocCard({ doc, i, onDelete }) {
+  const { t: tr } = useTranslation();
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
@@ -270,14 +270,14 @@ function DocCard({ doc, i, onDelete }) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 h-7 w-7"><MoreVertical className="w-3.5 h-3.5" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {doc.file_url && <DropdownMenuItem className="cursor-pointer" onClick={() => window.open(doc.file_url, '_blank')}><Download className="w-4 h-4 mr-2" />Download</DropdownMenuItem>}
-            <DropdownMenuItem className="text-destructive" onClick={onDelete}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+            {doc.file_url && <DropdownMenuItem className="cursor-pointer" onClick={() => window.open(doc.file_url, '_blank')}><Download className="w-4 h-4 me-2" />{tr('common.download')}</DropdownMenuItem>}
+            <DropdownMenuItem className="text-chart-5" onClick={onDelete}><Trash2 className="w-4 h-4 me-2" />{tr('common.delete')}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
       <div className="flex items-center gap-2 mt-3 flex-wrap">
-        <Badge variant="secondary" className="capitalize text-xs">{doc.category}</Badge>
-        {doc.is_personal && <Badge className="bg-chart-4/10 text-chart-4 text-xs gap-1"><Shield className="w-3 h-3" />Personal</Badge>}
+        <Badge variant="secondary" className="capitalize text-xs">{optionLabel(tr, doc.category)}</Badge>
+        {doc.is_personal && <Badge className="bg-chart-4/10 text-chart-4 text-xs gap-1"><Shield className="w-3 h-3" />{tr('personal.personal')}</Badge>}
       </div>
     </motion.div>
   );

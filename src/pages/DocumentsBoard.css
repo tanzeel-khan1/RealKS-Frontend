@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap');
+
+.documents-board:lang(en) :is(h1, h2, h3) {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.document-grid {
+  --grid-line: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  background-image:
+    linear-gradient(transparent 40%, var(--bg-card) 86%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}

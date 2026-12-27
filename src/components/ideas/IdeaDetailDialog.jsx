@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/apiClient';
@@ -6,15 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MessageSquare, Send, User, CheckCircle2, Circle, Plus, Tag, Flag, X } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from '@/i18n/dates';
 
 const STATUSES = ['new', 'in_progress', 'on_hold', 'done', 'cancelled'];
 const STATUS_LABEL = { new: 'New', in_progress: 'In Progress', on_hold: 'On Hold', done: 'Done', cancelled: 'Cancelled' };
-const STATUS_DOT = { new: 'bg-yellow-400', in_progress: 'bg-blue-500', on_hold: 'bg-orange-400', done: 'bg-navy-700', cancelled: 'bg-gray-400' };
+const STATUS_DOT = { new: 'bg-yellow-400', in_progress: 'bg-blue-500', on_hold: 'bg-orange-400', done: 'bg-primary', cancelled: 'bg-gray-400' };
 const PRIORITY_COLOR = { low: 'text-gray-500', medium: 'text-yellow-600', high: 'text-red-500' };
 const PRIORITY_ICON = { low: '▼', medium: '▶', high: '▲' };
 
 export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusChange }) {
+  const { t: tr } = useTranslation();
   const [comment, setComment] = useState('');
   const [newSubtask, setNewSubtask] = useState('');
   const [subtasks, setSubtasks] = useState([]);
@@ -74,7 +77,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
       <SheetContent side="right" className="w-full sm:max-w-lg p-0 flex flex-col gap-0 [&>button]:hidden">
         {/* Top bar */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-border shrink-0">
-          <span className="text-xs text-muted-foreground font-mono">IDEA-{idea.id?.slice(-4).toUpperCase()}</span>
+          <span className="text-xs text-muted-foreground font-mono">{tr('common.iDEA')}{idea.id?.slice(-4).toUpperCase()}</span>
           <button onClick={onClose} className="p-1 rounded hover:bg-muted transition-colors text-muted-foreground">
             <X className="w-4 h-4" />
           </button>
@@ -90,7 +93,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
                 className="mt-1 shrink-0"
               >
                 {isDone
-                  ? <CheckCircle2 className="w-6 h-6 text-navy-500" />
+                  ? <CheckCircle2 className="w-6 h-6 text-primary" />
                   : <Circle className="w-6 h-6 text-muted-foreground" />}
               </button>
               <h1 className="text-2xl font-bold leading-tight flex-1">{idea.title}</h1>
@@ -100,18 +103,18 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
               {/* Assignee */}
               <div>
-                <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><User className="w-3 h-3" /> Assignee</p>
+                <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><User className="w-3 h-3" /> {tr('ideas.assignee')}</p>
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
                     {(idea.created_by_name || idea.created_by || 'U')[0]?.toUpperCase()}
                   </div>
-                  <span className="text-sm">{idea.created_by_name || idea.created_by || 'Unknown'}</span>
+                  <span className="text-sm">{idea.created_by_name || idea.created_by || tr('common.unknown')}</span>
                 </div>
               </div>
 
               {/* Status */}
               <div>
-                <p className="text-xs text-muted-foreground mb-1.5">Status</p>
+                <p className="text-xs text-muted-foreground mb-1.5">{tr('common.status')}</p>
                 <Select value={currentStatus} onValueChange={(val) => updateIdea.mutate({ status: val })}>
                   <SelectTrigger className="h-8 w-36 text-xs border-0 bg-muted/50 hover:bg-muted">
                     <div className="flex items-center gap-2">
@@ -124,7 +127,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
                       <SelectItem key={s} value={s} className="text-xs">
                         <div className="flex items-center gap-2">
                           <span className={`w-2 h-2 rounded-full ${STATUS_DOT[s]}`} />
-                          {STATUS_LABEL[s]}
+                          {optionLabel(tr, STATUS_LABEL[s])}
                         </div>
                       </SelectItem>
                     ))}
@@ -134,7 +137,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
 
               {/* Priority */}
               <div>
-                <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><Flag className="w-3 h-3" /> Priority</p>
+                <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><Flag className="w-3 h-3" /> {tr('common.priority')}</p>
                 <Select value={idea.priority || 'medium'} onValueChange={(val) => updateIdea.mutate({ priority: val })}>
                   <SelectTrigger className="h-8 w-28 text-xs border-0 bg-muted/50 hover:bg-muted">
                     <SelectValue />
@@ -142,7 +145,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
                   <SelectContent>
                     {['low', 'medium', 'high'].map(p => (
                       <SelectItem key={p} value={p} className="text-xs capitalize">
-                        <span className={PRIORITY_COLOR[p]}>{PRIORITY_ICON[p]} {p}</span>
+                        <span className={PRIORITY_COLOR[p]}>{PRIORITY_ICON[p]} {optionLabel(tr, p)}</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -152,7 +155,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
               {/* Tags */}
               {idea.tags?.length > 0 && (
                 <div className="col-span-full">
-                  <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><Tag className="w-3 h-3" /> Tags</p>
+                  <p className="text-xs text-muted-foreground mb-1.5 flex items-center gap-1"><Tag className="w-3 h-3" /> {tr('ideas.tags')}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {idea.tags.map(tag => (
                       <span key={tag} className="text-xs px-2.5 py-0.5 rounded-full bg-muted border border-border text-muted-foreground">{tag}</span>
@@ -164,21 +167,21 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
 
             {/* Description */}
             <div>
-              <h3 className="text-base font-semibold mb-2">Task description</h3>
+              <h3 className="text-base font-semibold mb-2">{tr('ideas.taskDescription')}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {idea.description || 'Provide an overview of the task and related details.'}
+                {idea.description || tr('ideas.provideAnOverviewOfTheTaskAnd')}
               </p>
             </div>
 
             {/* Sub-tasks */}
             <div>
-              <h3 className="text-base font-semibold mb-3">Sub-tasks</h3>
+              <h3 className="text-base font-semibold mb-3">{tr('ideas.subTasks')}</h3>
               <div className="space-y-2">
                 {subtasks.map(s => (
                   <div key={s.id} className="flex items-center gap-3">
                     <button onClick={() => toggleSubtask(s.id)}>
                       {s.done
-                        ? <CheckCircle2 className="w-4 h-4 text-navy-500" />
+                        ? <CheckCircle2 className="w-4 h-4 text-primary" />
                         : <Circle className="w-4 h-4 text-muted-foreground" />}
                     </button>
                     <span className={`text-sm ${s.done ? 'line-through text-muted-foreground' : ''}`}>{s.text}</span>
@@ -188,7 +191,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
                   <Plus className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                   <input
                     className="text-sm bg-transparent border-none outline-none flex-1 placeholder:text-muted-foreground"
-                    placeholder="Add sub-task..."
+                    placeholder={tr('ideas.addSubTask')}
                     value={newSubtask}
                     onChange={e => setNewSubtask(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') addSubtask(); }}
@@ -200,7 +203,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
             {/* Comments */}
             <div>
               <h3 className="text-base font-semibold mb-3 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Comments ({comments.length})
+                <MessageSquare className="w-4 h-4" /> {tr('ideas.comments')}{comments.length})
               </h3>
 
               {/* Add comment */}
@@ -214,7 +217,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
                   <Textarea
                     value={comment}
                     onChange={e => setComment(e.target.value)}
-                    placeholder="Add a comment..."
+                    placeholder={tr('ideas.addAComment')}
                     className="text-sm resize-none h-10 min-h-0 flex-1"
                     onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleComment(); } }}
                   />
@@ -227,7 +230,7 @@ export default function IdeaDetailDialog({ idea, currentUser, onClose, onStatusC
               {/* Comment list */}
               <div className="space-y-4">
                 {comments.length === 0 && (
-                  <p className="text-xs text-muted-foreground pl-10">No comments yet</p>
+                  <p className="text-xs text-muted-foreground ps-10">{tr('ideas.noCommentsYet')}</p>
                 )}
                 {comments.map(c => (
                   <div key={c.id} className="flex gap-3">

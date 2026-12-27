@@ -9,7 +9,7 @@ import OverviewSection from '@/components/personal/OverviewSection';
 import FinancialSection from '@/components/personal/FinancialSection';
 import CompaniesSection from '@/components/personal/CompaniesSection';
 import NotesSection from '@/components/personal/NotesSection';
-import PersonalDocuments from '@/components/personal/PersonalDocuments';
+import DocumentsBoard from './DocumentsBoard';
 import PersonalChat from '@/components/personal/PersonalChat';
 import Profile from '@/components/personal/Profile';
 import PersonalNavbar from '../pages/PersonalNavbar';
@@ -177,7 +177,7 @@ useEffect(() => {
       case 'notes':
         return <NotesSection currentUser={currentUser} />;
       case 'documents':
-        return <PersonalDocuments currentUser={currentUser} />;
+        return <DocumentsBoard />;
       case 'chat':
         return (
           <PersonalChat currentUser={currentUser} companies={myCompanies} />
@@ -217,7 +217,7 @@ useEffect(() => {
   setActiveSection={setActiveSection}
          />
 
-      <main className="min-h-screen mt-20 md:mt-14 ml-5 md:ml-60">
+      <main className="min-h-screen mt-20 md:mt-14 ms-5 md:ms-60">
         <motion.div
           key={activeSection}
           initial={{ opacity: 0, y: 8 }}

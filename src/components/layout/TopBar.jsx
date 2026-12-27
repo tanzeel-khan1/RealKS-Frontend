@@ -1,10 +1,14 @@
+import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
+import { getCompanyNavItems } from './Sidebar';
+import ThemePicker from '@/components/ThemePicker';
 import React, { useState, useEffect } from 'react';
-import { Search, Bell, Menu, Sun, Moon } from 'lucide-react';
+import { Search, Bell, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { api } from '@/api/apiClient';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from '@/i18n/dates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/i18n';
 
@@ -16,7 +20,11 @@ function getStoredReadIds() {
 }
 
 export default function TopBar({ sidebarWidth, showMenuButton, onOpenCommand, onMenuToggle, currentUser }) {
+  const { t: tr } = useTranslation();
   const { t } = useLanguage();
+  const { pathname } = useLocation();
+  const pageTitle = getCompanyNavItems(t).find(item => item.path === pathname)?.label
+    || (pathname === '/contracts' ? t('company.contracts') : pathname === '/settings' ? t('settings.settings') : null);
   const [activities, setActivities] = useState([]);
   const [readIds, setReadIds] = useState(getStoredReadIds);
 
@@ -46,50 +54,45 @@ export default function TopBar({ sidebarWidth, showMenuButton, onOpenCommand, on
 
   return (
     <header
-      className="fixed top-0 right-0 left-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 bg-background/85 px-4 shadow-[0_8px_30px_-24px_hsl(var(--foreground)/0.35)] backdrop-blur-2xl transition-all duration-200 lg:left-[var(--sidebar-w)]"
+      className="fixed top-0 end-0 start-0 z-30 flex h-16 items-center gap-1 sm:gap-3 border-b border-border/60 bg-background/85 px-2 sm:px-6 lg:px-8 shadow-[0_8px_30px_-24px_color-mix(in_srgb,var(--text-primary),transparent_65%)] backdrop-blur-md transition-all duration-200 lg:start-[var(--sidebar-w)]"
       style={{ '--sidebar-w': `${sidebarWidth}px` }}
     >
       {showMenuButton && (
         <button
           onClick={onMenuToggle}
           className="p-2 rounded-lg hover:bg-accent transition-colors text-foreground shrink-0"
-          aria-label="Open menu"
+          aria-label={tr('common.openMenu')}
         >
           <Menu className="w-5 h-5" />
         </button>
       )}
 
+      {pageTitle && (
+        <span className="hidden max-w-[30%] truncate text-base font-semibold tracking-tight lg:block">
+          {pageTitle}
+        </span>
+      )}
       <button
+        aria-label={t('topbar.searchAnything')}
         onClick={onOpenCommand}
-        className="flex max-w-sm flex-1 items-center gap-2 rounded-xl border border-border/70 bg-card/75 px-3.5 py-2 text-sm text-muted-foreground shadow-sm backdrop-blur-xl transition-all hover:border-primary/25 hover:bg-card hover:text-foreground"
+        className="flex min-w-0 max-w-sm flex-1 items-center gap-2 rounded-xl border border-border/70 bg-card/75 px-2 sm:px-3.5 py-2 text-sm text-muted-foreground shadow-sm backdrop-blur-xl transition-all hover:border-primary/25 hover:bg-card hover:text-foreground"
       >
         <Search className="w-4 h-4 shrink-0" />
-        <span>{t('topbar.searchAnything')}</span>
-        <kbd className="ml-auto text-xs bg-muted/80 text-muted-foreground px-1.5 py-0.5 rounded-md border border-border font-mono hidden sm:flex items-center gap-0.5">
+        <span className="hidden truncate sm:block">{t('topbar.searchAnything')}</span>
+        <kbd className="ms-auto text-xs bg-muted/80 text-muted-foreground px-1.5 py-0.5 rounded-md border border-border font-mono hidden sm:flex items-center gap-0.5">
          {t('navbar.ctrlK')}
         </kbd>
       </button>
 
-      <div className="flex items-center gap-1.5 ml-auto shrink-0">
+      <div className="flex items-center gap-0 sm:gap-1.5 ms-auto shrink-0">
         <LanguageSwitcher />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-          }}
-          title="Toggle theme"
-        >
-          <Sun className="w-[18px] h-[18px] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute w-[18px] h-[18px] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-        </Button>
+        <ThemePicker />
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="relative">
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gradient-to-b from-[#5b7ad4] to-[#253a8c] text-background text-[10px] font-bold rounded-full flex items-center justify-center shadow-[0_2px_8px_-2px_rgba(37,58,140,0.8)]">
+                <span className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">
                   {unreadCount}
                 </span>
               )}
@@ -110,7 +113,7 @@ export default function TopBar({ sidebarWidth, showMenuButton, onOpenCommand, on
               ) : (
                 activities.slice(0, 10).map(a => (
                   <div key={a.id} className={`p-3 border-b border-border last:border-0 transition-colors ${readIds.has(a.id) ? 'opacity-40' : 'hover:bg-muted/30'}`}>
-                    {!readIds.has(a.id) && <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5 mb-0.5" />}
+                    {!readIds.has(a.id) && <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary me-1.5 mb-0.5" />}
                     <span className="text-sm font-medium">{a.action}</span>
                     {a.details && <p className="text-xs text-muted-foreground mt-0.5">{a.details}</p>}
                     <p className="text-xs text-muted-foreground mt-0.5">

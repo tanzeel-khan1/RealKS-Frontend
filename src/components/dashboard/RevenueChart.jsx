@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { formatCurrency, formatCompactCurrency } from '@/lib/currency';
@@ -32,12 +33,13 @@ const CustomTooltip = ({ active, payload, label, currency }) => {
 };
 
 export default function RevenueChart({ currency = 'USD' }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="bg-card border border-border rounded-xl p-5">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h3 className="font-semibold text-sm">Revenue vs Expenses</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">Last 12 months overview</p>
+          <h3 className="font-semibold text-sm">{tr('metrics.revenueVsExpenses')}</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">{tr('metrics.last12MonthsOverview')}</p>
         </div>
       </div>
       <div className="h-64">
@@ -45,20 +47,20 @@ export default function RevenueChart({ currency = 'USD' }) {
           <AreaChart data={data} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(223, 78%, 42%)" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="hsl(223, 78%, 42%)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0} />
+                <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 13%, 88%)" opacity={0.3} />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(220, 9%, 46%)' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: 'hsl(220, 9%, 46%)' }} axisLine={false} tickLine={false} tickFormatter={v => formatCompactCurrency(v, currency)} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.3} />
+            <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--muted-ink)' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: 'var(--muted-ink)' }} axisLine={false} tickLine={false} tickFormatter={v => formatCompactCurrency(v, currency)} />
             <Tooltip content={<CustomTooltip currency={currency} />} />
-            <Area type="monotone" dataKey="revenue" name="Revenue" stroke="hsl(223, 78%, 42%)" fill="url(#revGrad)" strokeWidth={2} />
-            <Area type="monotone" dataKey="expenses" name="Expenses" stroke="hsl(217, 91%, 60%)" fill="url(#expGrad)" strokeWidth={2} />
+            <Area type="monotone" dataKey="revenue" name={tr('dashboard.revenue')} stroke="var(--chart-1)" fill="url(#revGrad)" strokeWidth={2} />
+            <Area type="monotone" dataKey="expenses" name={tr('company.expenses')} stroke="var(--chart-2)" fill="url(#expGrad)" strokeWidth={2} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

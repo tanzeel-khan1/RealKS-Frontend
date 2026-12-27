@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import NoCompanyBanner from '@/components/ui/NoCompanyBanner';
@@ -18,11 +20,12 @@ const COLUMNS = [
   { key: 'new', label: 'New', dot: 'bg-yellow-400' },
   { key: 'in_progress', label: 'In Progress', dot: 'bg-blue-500' },
   { key: 'on_hold', label: 'On Hold', dot: 'bg-orange-400' },
-  { key: 'done', label: 'Done', dot: 'bg-navy-700' },
+  { key: 'done', label: 'Done', dot: 'bg-primary' },
   { key: 'cancelled', label: 'Cancelled', dot: 'bg-gray-400' },
 ];
 
 export default function Ideas() {
+  const { t: tr } = useTranslation();
   const { activeCompany, currentUser, companies } = useOutletContext();
   const companyId = activeCompany?.id;
   const queryClient = useQueryClient();
@@ -90,13 +93,11 @@ export default function Ideas() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Lightbulb className="w-6 h-6" /> Ideas & Tickets
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">Everyone in the company can create ideas and tickets.</p>
+            <Lightbulb className="w-6 h-6" /> {tr('ideas.ideasTickets')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{tr('ideas.everyoneInTheCompanyCanCreateIdeas')}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)} className="gap-2">
-          <Plus className="w-4 h-4" /> New Idea
-        </Button>
+          <Plus className="w-4 h-4" /> {tr('ideas.newIdea')}</Button>
       </div>
 
       {/* Kanban Board with Drag and Drop */}
@@ -109,8 +110,8 @@ export default function Ideas() {
                 {/* Column Header */}
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <span className={`w-2.5 h-2.5 rounded-full ${col.dot}`} />
-                  <span className="text-sm font-semibold">{col.label}</span>
-                  <span className="text-xs text-muted-foreground ml-auto">{colIdeas.length}</span>
+                  <span className="text-sm font-semibold">{optionLabel(tr, col.label)}</span>
+                  <span className="text-xs text-muted-foreground ms-auto">{colIdeas.length}</span>
                 </div>
 
                 {/* Add new inline - top */}
@@ -118,8 +119,7 @@ export default function Ideas() {
                   onClick={() => { setForm(f => ({ ...f, status: col.key })); setCreateOpen(true); }}
                   className="w-full flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs text-muted-foreground hover:bg-muted/50 transition-colors border border-dashed border-border mb-2"
                 >
-                  <Plus className="w-3.5 h-3.5" /> New idea
-                </button>
+                  <Plus className="w-3.5 h-3.5" /> {tr('ideas.newIdeaLabel')}</button>
 
                 {/* Droppable Column */}
                 <Droppable droppableId={col.key}>
@@ -163,38 +163,38 @@ export default function Ideas() {
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>New Idea / Ticket</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tr('ideas.newIdeaTicket')}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Title *</Label>
-              <Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Title of the Idea" />
+              <Label>{tr('common.titleLabel')}</Label>
+              <Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={tr('ideas.titleOfTheIdea')} />
             </div>
             <div>
-              <Label>Description</Label>
-              <Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Write in detail" className="resize-none h-24" />
+              <Label>{tr('common.description')}</Label>
+              <Textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={tr('ideas.writeInDetail')} className="resize-none h-24" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Priority</Label>
+                <Label>{tr('common.priority')}</Label>
                 <Select value={form.priority} onValueChange={v => setForm({ ...form, priority: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="low">{tr('common.low')}</SelectItem>
+                    <SelectItem value="medium">{tr('common.medium')}</SelectItem>
+                    <SelectItem value="high">{tr('common.high')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Tags (comma separated)</Label>
-                <Input value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} placeholder="e.g. bug, feature" />
+                <Label>{tr('ideas.tagsCommaSeparated')}</Label>
+                <Input value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} placeholder={tr('ideas.eGBugFeature')} />
               </div>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>{tr('common.cancel')}</Button>
             <Button onClick={handleCreate} disabled={!form.title.trim() || createMutation.isPending}>
-              {createMutation.isPending ? 'Creating...' : 'Create'}
+              {createMutation.isPending ? tr('common.creating') : tr('common.create')}
             </Button>
           </DialogFooter>
         </DialogContent>

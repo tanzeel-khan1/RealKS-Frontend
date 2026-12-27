@@ -1,3 +1,5 @@
+import { displayLocale } from '@/i18n/dates';
+import { optionLabel } from '@/i18n';
 import React, { useState } from "react";
 import { useOutletContext, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -71,8 +73,26 @@ const CustomLineTooltip = ({ active, payload, label, currency }) => {
   );
 };
 
+function MetricTrend({ data, field, label }) {
+  const values = data.map(point => point[field]);
+  const low = Math.min(...values);
+  const range = Math.max(...values) - low;
+  const points = values.map((value, index) => {
+    const y = range ? 25 - ((value - low) / range) * 22 : 14;
+    return [index * 8 + 2, y];
+  });
+
+  return (
+    <svg viewBox="0 0 92 28" role="img" aria-label={label} className="h-7 w-[92px] shrink-0 text-primary">
+      <title>{label}</title>
+      <polyline points={points.join(' ')} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <circle cx={points.at(-1)[0]} cy={points.at(-1)[1]} r="2.25" fill="currentColor" />
+    </svg>
+  );
+}
+
 export default function Dashboard() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { activeCompany } = useOutletContext();
   const navigate = useNavigate();
   const companyId = activeCompany?.id;
@@ -112,7 +132,7 @@ export default function Dashboard() {
   const firstMonth = new Date(now.getFullYear(), now.getMonth() - 11, 1);
   const monthlyData = Array.from({ length: 12 }, (_, index) => {
     const date = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + index, 1);
-    const month = date.toLocaleString(language === "ar" ? "ar" : "en", {
+    const month = date.toLocaleString(displayLocale('en'), {
       month: "short",
     });
     const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
@@ -288,6 +308,7 @@ export default function Dashboard() {
       detail: `${paidInvoices.length} ${t("dashboard.paidInvoices")}`,
       icon: CircleDollarSign,
       tone: "blue",
+      field: "revenue",
     },
     {
       label: t("dashboard.totalExpenses"),
@@ -295,12 +316,14 @@ export default function Dashboard() {
       detail: `${expenses.length} ${t("dashboard.recordedExpenses")}`,
       icon: Receipt,
       tone: "amber",
+      field: "expenses",
     },
     {
       label: t("dashboard.netProfit"),
       value: formatCurrency(netProfit, currency),
       detail: t("dashboard.revenueMinusExpenses"),
       icon: TrendingUp,
+      field: "profit",
       tone: netProfit >= 0 ? "green" : "red",
     },
     {
@@ -314,26 +337,26 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-6 pb-8">
-      <section className="panel-hero relative overflow-hidden rounded-[28px] px-6 py-7 sm:px-8 sm:py-8">
-        <div className="pointer-events-none absolute -right-20 -top-36 h-80 w-80 rounded-full border border-white/[0.08]" />
-        <div className="pointer-events-none absolute -right-8 -top-24 h-56 w-56 rounded-full border border-white/[0.08]" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 bg-[radial-gradient(circle_at_center,rgba(91,122,212,0.24),transparent_68%)]" />
+      <section className="panel-hero relative overflow-hidden rounded-2xl px-6 py-7 sm:px-8 sm:py-8">
+        <div className="pointer-events-none absolute -end-20 -top-36 h-80 w-80 rounded-full border border-white/[0.08]" />
+        <div className="pointer-events-none absolute -end-8 -top-24 h-56 w-56 rounded-full border border-white/[0.08]" />
+        <div className="pointer-events-none absolute bottom-0 end-0 h-56 w-56 bg-[radial-gradient(circle_at_center,color-mix(in_srgb,var(--accent-gold)_16%,transparent),transparent_68%)]" />
         <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium tracking-wide text-white/70">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
               {t("dashboard.executiveOverview")}
             </div>
-            <h1 className="font-display text-3xl font-normal tracking-tight text-white sm:text-[42px]">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-[42px]">
               {activeCompany?.name || "Ranvola"}
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-white/60">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
               {t("dashboard.clearView")}
             </p>
           </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-white/45">
-              {new Date().toLocaleDateString(language === "ar" ? "ar" : "en", {
+          <div className="flex min-w-0 flex-col items-start gap-3 sm:items-end">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-white/80">
+              {new Date().toLocaleDateString(displayLocale('en'), {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
@@ -344,7 +367,7 @@ export default function Dashboard() {
               onClick={downloadFinancialStatement}
               disabled={downloading || !activeCompany}
               size="lg"
-              className="h-11 gap-2 rounded-xl border border-white/15 bg-white text-xs font-semibold text-slate-900 shadow-lg shadow-black/10 hover:bg-white/90"
+              className="min-h-11 h-auto max-w-full whitespace-normal gap-2 rounded-lg border border-white/15 bg-white text-xs font-semibold text-slate-900 shadow-lg shadow-black/10 hover:bg-white/90"
             >
               <Download className="h-4 w-4" />
               {downloading
@@ -355,20 +378,20 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section aria-label={t("dashboard.financialSummary")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label={t("dashboard.financialSummary")} className="grid grid-cols-1 gap-6 sm:grid-cols-2 2xl:grid-cols-4">
         {metricCards.map((metric) => {
           const Icon = metric.icon;
           const toneClasses = {
-            blue: "bg-blue-500/10 text-blue-600 dark:text-blue-300 ring-blue-500/10",
-            amber: "bg-amber-500/10 text-amber-600 dark:text-amber-300 ring-amber-500/10",
-            green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 ring-emerald-500/10",
-            red: "bg-rose-500/10 text-rose-600 dark:text-rose-300 ring-rose-500/10",
-            violet: "bg-violet-500/10 text-violet-600 dark:text-violet-300 ring-violet-500/10",
+            blue: "bg-primary/10 text-primary ring-primary/10",
+            amber: "bg-chart-3/10 text-chart-3 ring-chart-3/10",
+            green: "bg-chart-2/10 text-chart-2 ring-chart-2/10",
+            red: "bg-chart-5/10 text-chart-5 ring-chart-5/10",
+            violet: "bg-chart-4/10 text-chart-4 ring-chart-4/10",
           };
           return (
             <div
               key={metric.label}
-              className="card-surface group relative overflow-hidden rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-float)]"
+              className="card-surface group relative overflow-hidden rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-float)]"
             >
               <div className="mb-6 flex items-start justify-between gap-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -378,26 +401,31 @@ export default function Dashboard() {
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
               </div>
-              <p className="truncate text-[26px] font-semibold tracking-tight text-foreground sm:text-[30px]">
+              <p className="[overflow-wrap:anywhere] tabular-nums text-[26px] font-semibold tracking-tight text-foreground sm:text-[28px]">
                 {metric.value}
               </p>
-              <p className="mt-2 truncate text-xs text-muted-foreground">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 {metric.detail}
               </p>
-              <div className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-28 rounded-full bg-primary/[0.035] transition-transform duration-500 group-hover:scale-125" />
+              {metric.field && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                  <span className="text-xs text-muted-foreground">{t("dashboard.last12Months")}</span>
+                  <MetricTrend data={monthlyData} field={metric.field} label={metric.label + " / " + t("dashboard.last12Months")} />
+                </div>
+              )}
             </div>
           );
         })}
       </section>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Bar Chart - Total Revenue */}
-        <div className="card-surface rounded-2xl p-5 sm:p-6">
+        <div className="card-surface rounded-2xl p-6">
           <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="eyebrow mb-1">{t("dashboard.performance")}</p>
-              <h3 className="text-base font-semibold">{t("dashboard.revenueAndExpenses")}</h3>
+              <h3 className="text-lg font-semibold tracking-tight">{t("dashboard.revenueAndExpenses")}</h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("dashboard.last12Months")}
               </p>
@@ -415,41 +443,41 @@ export default function Dashboard() {
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={monthlyData} barCategoryGap="30%" barGap={3} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="4 8" />
+              <CartesianGrid vertical={false} stroke="var(--border-color)" strokeDasharray="4 8" />
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 11, fill: "var(--muted-ink)" }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis hide />
               <Tooltip
                 content={<CustomBarTooltip currency={currency} />}
-                cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
+                cursor={{ fill: "color-mix(in srgb,var(--bg-muted),transparent 60%)" }}
               />
               <Bar
                 dataKey="revenue"
                 name={t("dashboard.revenue")}
-                fill="hsl(var(--primary))"
+                fill="var(--primary)"
                 radius={[5, 5, 0, 0]}
               />
               <Bar
                 dataKey="expenses"
                 name={t("dashboard.totalExpenses")}
-                fill="hsl(var(--muted-foreground) / 0.28)"
+                fill="color-mix(in srgb,var(--muted-ink),transparent 72%)"
                 radius={[5, 5, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="card-surface rounded-2xl p-5 sm:p-6">
+        <div className="card-surface rounded-2xl p-6">
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
               <p className="eyebrow mb-1">{t("dashboard.trend")}</p>
-              <h3 className="text-base font-semibold">{t("dashboard.monthlyProfit")}</h3>
+              <h3 className="text-lg font-semibold tracking-tight">{t("dashboard.monthlyProfit")}</h3>
               <div className="mt-2 flex items-center gap-2">
-                <p className={`text-2xl font-semibold tracking-tight ${currentMonthProfit < 0 ? "text-destructive" : "text-foreground"}`}>
+                <p className={`text-2xl font-semibold tracking-tight ${currentMonthProfit < 0 ? "text-chart-5" : "text-foreground"}`}>
                   {formatCurrency(currentMonthProfit, currency)}
                 </p>
               </div>
@@ -461,10 +489,10 @@ export default function Dashboard() {
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={monthlyData} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="4 8" />
+              <CartesianGrid vertical={false} stroke="var(--border-color)" strokeDasharray="4 8" />
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                tick={{ fontSize: 11, fill: "var(--muted-ink)" }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -474,7 +502,7 @@ export default function Dashboard() {
                 type="monotone"
                 dataKey="profit"
                 name={t("dashboard.netProfit")}
-                stroke={currentMonthProfit < 0 ? "hsl(var(--destructive))" : "hsl(152, 58%, 42%)"}
+                stroke={currentMonthProfit < 0 ? "var(--destructive)" : "hsl(152, 58%, 42%)"}
                 strokeWidth={3}
                 dot={false}
                 activeDot={{ r: 5, strokeWidth: 0 }}
@@ -484,11 +512,11 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="card-surface overflow-hidden rounded-2xl p-5 sm:p-6">
+      <div className="card-surface overflow-hidden rounded-2xl p-6">
         <div className="mb-5 flex items-center justify-between gap-4">
           <div>
             <p className="eyebrow mb-1">{t("dashboard.activity")}</p>
-            <h3 className="text-base font-semibold">{t("dashboard.recentInvoices")}</h3>
+            <h3 className="text-lg font-semibold tracking-tight">{t("dashboard.recentInvoices")}</h3>
           </div>
           <button
             onClick={() => navigate("/invoices")}
@@ -509,15 +537,15 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="recent-invoices w-full sm:min-w-[520px] text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <th className="pb-3 text-left font-semibold">{t("dashboard.invoice")}</th>
-                  <th className="hidden pb-3 text-left font-semibold sm:table-cell">
+                  <th className="pb-3 text-start font-semibold">{t("dashboard.invoice")}</th>
+                  <th className="hidden pb-3 text-start font-semibold sm:table-cell">
                     {t("dashboard.recipient")}
                   </th>
-                  <th className="pb-3 text-right font-semibold">{t("dashboard.amount")}</th>
-                  <th className="pb-3 text-right font-semibold">{t("dashboard.status")}</th>
+                  <th className="pb-3 text-end font-semibold">{t("dashboard.amount")}</th>
+                  <th className="pb-3 text-end font-semibold">{t("dashboard.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
@@ -530,10 +558,10 @@ export default function Dashboard() {
                     <td className="hidden py-3.5 text-muted-foreground sm:table-cell">
                       {inv.recipient_name || "—"}
                     </td>
-                    <td className="py-3.5 text-right font-semibold tabular-nums">
+                    <td className="py-3.5 text-end font-semibold tabular-nums">
                       {formatCurrency(inv.total_amount || inv.amount || 0, inv.currency || currency)}
                     </td>
-                    <td className="py-3.5 text-right">
+                    <td className="py-3.5 text-end">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ${
                           inv.status === "paid"
@@ -543,7 +571,7 @@ export default function Dashboard() {
                               : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {inv.status}
+                        {optionLabel(t, inv.status)}
                       </span>
                     </td>
                   </tr>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -174,6 +175,7 @@ function RichTextEditor({ value, onChange }) {
 }
 
 export default function Contracts() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies, currentUser } = useOutletContext();
   const qc = useQueryClient();
 
@@ -237,7 +239,7 @@ export default function Contracts() {
     const id = getContractId(contract);
 
     if (!id) {
-      toast.error("Contract id not found");
+      toast.error(tr('contracts.contractIdNotFound'));
       return;
     }
 
@@ -274,7 +276,7 @@ export default function Contracts() {
         content: created.content || "",
       });
 
-      toast.success("Draft created");
+      toast.success(tr('contracts.draftCreated'));
     },
     onError: (e) => toast.error(e.message),
   });
@@ -299,7 +301,7 @@ export default function Contracts() {
         content: updated.content || "",
       });
 
-      toast.success("Contract saved");
+      toast.success(tr('contracts.contractSaved'));
     },
     onError: (e) => toast.error(e.message),
   });
@@ -308,7 +310,7 @@ export default function Contracts() {
     mutationFn: (id) => api.entities.Contract.delete(id),
     onSuccess: (_, deletedId) => {
       invalidate();
-      toast.success("Contract deleted");
+      toast.success(tr('contracts.contractDeleted'));
 
       if (getContractId(selected) === deletedId) {
         setSelected(null);
@@ -322,7 +324,7 @@ export default function Contracts() {
 
   const openCreate = () => {
     if (!activeCompany?.id) {
-      toast.error("Company not found");
+      toast.error(tr('contracts.companyNotFound'));
       return;
     }
 
@@ -335,7 +337,7 @@ export default function Contracts() {
     const id = editingId || getContractId(selected);
 
     if (!id) {
-      toast.error("Contract id not found");
+      toast.error(tr('contracts.contractIdNotFound'));
       return;
     }
 
@@ -349,11 +351,11 @@ export default function Contracts() {
     const id = getContractId(contract);
 
     if (!id) {
-      toast.error("Contract id not found");
+      toast.error(tr('contracts.contractIdNotFound'));
       return;
     }
 
-    if (confirm("Delete this contract?")) {
+    if (confirm(tr('contracts.deleteThisContract'))) {
       deleteMutation.mutate(id);
     }
   };
@@ -372,10 +374,8 @@ export default function Contracts() {
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-lg font-semibold">Access restricted</h2>
-              <p className="text-sm text-muted-foreground">
-                Only the company owner can access Contracts.
-              </p>
+              <h2 className="text-lg font-semibold">{tr('contracts.accessRestricted')}</h2>
+              <p className="text-sm text-muted-foreground">{tr('contracts.onlyTheCompanyOwnerCanAccessContracts')}</p>
             </div>
           </CardContent>
         </Card>
@@ -390,12 +390,8 @@ export default function Contracts() {
     <div className="flex h-full min-h-[calc(100vh-6rem)] flex-col gap-4 p-3 sm:p-4 lg:p-6">
       <div className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            Contracts
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Create, manage, and edit company contracts in one place.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{tr('contracts.contracts')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{tr('contracts.createManageAndEditCompanyContractsIn')}</p>
         </div>
 
         <Button
@@ -404,7 +400,7 @@ export default function Contracts() {
           className="w-full gap-2 sm:w-auto"
         >
           <Plus className="h-4 w-4" />
-          {isCreating ? "Creating Draft..." : "New Contract"}
+          {isCreating ? tr('contracts.creatingDraft') : tr('contracts.newContract')}
         </Button>
       </div>
 
@@ -413,10 +409,9 @@ export default function Contracts() {
           <CardHeader className="space-y-4 border-b p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-base">All Contracts</CardTitle>
+                <CardTitle className="text-base">{tr('contracts.allContracts')}</CardTitle>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {contracts.length} total contract
-                  {contracts.length === 1 ? "" : "s"}
+                  {tr('contracts.count', { count: contracts.length })}
                 </p>
               </div>
 
@@ -432,12 +427,12 @@ export default function Contracts() {
             </div>
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search contracts..."
-                className="pl-9"
+                placeholder={tr('contracts.searchContracts')}
+                className="ps-9"
               />
             </div>
           </CardHeader>
@@ -459,10 +454,8 @@ export default function Contracts() {
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-sm font-medium">No contracts yet</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Click New Contract and an empty draft will be created.
-                  </p>
+                  <h3 className="text-sm font-medium">{tr('contracts.noContractsYet')}</h3>
+                  <p className="text-sm text-muted-foreground">{tr('contracts.clickNewContractAndAnEmptyDraft')}</p>
                 </div>
 
                 <Button
@@ -471,14 +464,13 @@ export default function Contracts() {
                   onClick={openCreate}
                   disabled={isCreating}
                 >
-                  {isCreating ? "Creating Draft..." : "Create Draft"}
+                  {isCreating ? tr('contracts.creatingDraft') : tr('contracts.createDraft')}
                 </Button>
               </div>
             ) : filteredContracts.length === 0 ? (
               <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center">
                 <Search className="h-8 w-8 text-muted-foreground/60" />
-                <p className="text-sm text-muted-foreground">
-                  No contract found for “{search}”
+                <p className="text-sm text-muted-foreground">{tr('contracts.noContractFoundFor')}{search}”
                 </p>
               </div>
             ) : (
@@ -513,7 +505,7 @@ export default function Contracts() {
 
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-medium">
-                                  {contract.title || "Untitled Draft"}
+                                  {contract.title || tr('contracts.untitledDraft')}
                                 </p>
 
                                 {contract.description ? (
@@ -521,9 +513,7 @@ export default function Contracts() {
                                     {contract.description}
                                   </p>
                                 ) : (
-                                  <p className="mt-0.5 text-xs text-muted-foreground">
-                                    Draft
-                                  </p>
+                                  <p className="mt-0.5 text-xs text-muted-foreground">{tr('contracts.draft')}</p>
                                 )}
                               </div>
                             </div>
@@ -545,7 +535,7 @@ export default function Contracts() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              className="h-8 w-8 text-chart-5 hover:text-chart-5"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDelete(contract);
@@ -575,14 +565,10 @@ export default function Contracts() {
                         <FileText className="h-4 w-4" />
                       </div>
 
-                      <CardTitle className="truncate text-lg sm:text-xl">
-                        Edit Contract
-                      </CardTitle>
+                      <CardTitle className="truncate text-lg sm:text-xl">{tr('contracts.editContract')}</CardTitle>
                     </div>
 
-                    <p className="text-sm text-muted-foreground">
-                      Edit directly here. No separate open/preview screen.
-                    </p>
+                    <p className="text-sm text-muted-foreground">{tr('contracts.editDirectlyHereNoSeparateOpenPreview')}</p>
                   </div>
 
                   <Button
@@ -592,36 +578,36 @@ export default function Contracts() {
                     className="gap-2"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    {isSaving ? "Saving..." : isDirty ? "Save Changes" : "Saved"}
+                    {isSaving ? tr('common.saving') : isDirty ? tr('common.saveChanges') : tr('common.saved')}
                   </Button>
                 </div>
               </CardHeader>
 
               <CardContent className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Title</Label>
+                  <Label htmlFor="title">{tr('common.title')}</Label>
                   <Input
                     id="title"
                     value={form.title}
                     onChange={(e) => setFormValue("title", e.target.value)}
-                    placeholder="Untitled Draft"
+                    placeholder={tr('contracts.untitledDraft')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">{tr('common.description')}</Label>
                   <Input
                     id="description"
                     value={form.description}
                     onChange={(e) =>
                       setFormValue("description", e.target.value)
                     }
-                    placeholder="Brief description of this contract"
+                    placeholder={tr('contracts.briefDescriptionOfThisContract')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Contract Content</Label>
+                  <Label>{tr('contracts.contractContent')}</Label>
                   <RichTextEditor
                     value={form.content}
                     onChange={(value) => setFormValue("content", value)}
@@ -636,11 +622,8 @@ export default function Contracts() {
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-base font-medium">Select a contract</h3>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Choose a contract from the left side and it will open directly
-                  in edit mode.
-                </p>
+                <h3 className="text-base font-medium">{tr('contracts.selectAContract')}</h3>
+                <p className="max-w-sm text-sm text-muted-foreground">{tr('contracts.chooseAContractFromTheLeftSide')}</p>
               </div>
 
               <Button
@@ -648,8 +631,8 @@ export default function Contracts() {
                 onClick={openCreate}
                 disabled={isCreating}
               >
-                <Plus className="mr-2 h-4 w-4" />
-                {isCreating ? "Creating Draft..." : "New Contract"}
+                <Plus className="me-2 h-4 w-4" />
+                {isCreating ? tr('contracts.creatingDraft') : tr('contracts.newContract')}
               </Button>
             </CardContent>
           )}

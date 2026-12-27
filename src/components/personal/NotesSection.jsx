@@ -1,3 +1,5 @@
+import { displayLocale } from '@/i18n/dates';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/apiClient';
@@ -7,17 +9,18 @@ import NoteEditor from '@/components/notepad/NoteEditor';
 import DeleteConfirmModal from '@/components/notepad/DeleteConfirmModal';
 
 const COLOR_DOT = {
-  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-navy-700',
+  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-primary',
   pink: 'bg-pink-400', purple: 'bg-purple-400', white: 'bg-gray-300',
 };
 
 const COVER_GRADIENTS = [
   'from-orange-100 to-pink-100', 'from-blue-100 to-cyan-100',
-  'from-navy-100 to-sky-100', 'from-purple-100 to-pink-100',
+  'from-muted to-sky-100', 'from-purple-100 to-pink-100',
   'from-yellow-100 to-orange-100', 'from-slate-100 to-gray-200',
 ];
 
 function NoteCard({ note, isActive, onClick }) {
+  const { t: tr } = useTranslation();
   const gradientClass = COVER_GRADIENTS[note.title?.charCodeAt(0) % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
   const preview = note.content?.replace(/[#\-\*]/g, '').trim().slice(0, 80) || '';
 
@@ -29,12 +32,12 @@ function NoteCard({ note, isActive, onClick }) {
       <div className={`h-20 w-full bg-gradient-to-br ${gradientClass}`} />
       <div className={`h-0.5 w-full ${COLOR_DOT[note.color] || 'bg-yellow-400'}`} />
       <div className="p-3">
-        <p className="text-sm font-semibold text-foreground leading-tight line-clamp-1">{note.title || 'Untitled'}</p>
+        <p className="text-sm font-semibold text-foreground leading-tight line-clamp-1">{note.title || tr('common.untitled')}</p>
         {preview && <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{preview}</p>}
         <div className="flex items-center mt-2 gap-1">
           <span className="text-[10px] text-muted-foreground flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {new Date(note.updated_date || note.created_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+            {new Date(note.updated_date || note.created_date).toLocaleDateString(displayLocale('en-GB'), { day: '2-digit', month: 'short' })}
           </span>
         </div>
       </div>
@@ -43,6 +46,7 @@ function NoteCard({ note, isActive, onClick }) {
 }
 
 export default function NotesSection({ currentUser }) {
+  const { t: tr } = useTranslation();
   const queryClient = useQueryClient();
   const [selectedNote, setSelectedNote] = useState(null);
   const [editTitle, setEditTitle] = useState('');
@@ -113,44 +117,39 @@ export default function NotesSection({ currentUser }) {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-slate-500">Personal Notes</p>
-          <h2 className="text-2xl font-semibold">My notepad</h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Create and manage your personal notes in a clean, faster workflow.
-          </p>
+          <p className="text-sm uppercase tracking-[0.24em] text-slate-500">{tr('notes.personalNotes')}</p>
+          <h2 className="text-2xl font-semibold">{tr('notes.myNotepad')}</h2>
+          <p className="text-sm text-slate-500 mt-1">{tr('notes.createAndManageYourPersonalNotesIn')}</p>
         </div>
 
         <button
           onClick={createNew}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[#101a38] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#17234f] transition-colors"
+          className="inline-flex items-center gap-2 rounded-2xl bg-hero px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-hero transition-colors"
         >
-          <Plus className="w-4 h-4" /> New note
-        </button>
+          <Plus className="w-4 h-4" /> {tr('notes.newNote')}</button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(320px,1fr)_420px]">
         <div className="space-y-4">
-          <div className="relative rounded-3xl border border-slate-200 p-3 shadow-sm">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative rounded-3xl border border-border p-3 shadow-sm">
+            <Search className="absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes..."
-              className="pl-11 h-11 rounded-2xl text-sm"
+              placeholder={tr('common.searchNotes')}
+              className="ps-11 h-11 rounded-2xl text-sm"
             />
           </div>
 
           {filtered.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-200  p-10 text-center">
+            <div className="rounded-3xl border border-dashed border-border  p-10 text-center">
               <BookOpen className="mx-auto mb-4 h-12 w-12" />
-              <h3 className="text-lg font-semibold ">No notes yt</h3>
-              <p className="mt-2 text-sm text-slate-500">Start a new note to capture your ideas and tasks.</p>
+              <h3 className="text-lg font-semibold ">{tr('notes.noNotesYt')}</h3>
+              <p className="mt-2 text-sm text-slate-500">{tr('notes.startANewNoteToCaptureYour')}</p>
               <button
                 onClick={createNew}
-                className="mt-5 inline-flex items-center justify-center rounded-2xl bg-[#101a38] px-5 py-2 text-sm font-semibold text-white hover:bg-[#17234f] transition-colors"
-              >
-                + New note
-              </button>
+                className="mt-5 inline-flex items-center justify-center rounded-2xl bg-hero px-5 py-2 text-sm font-semibold text-white hover:bg-hero transition-colors"
+              >{tr('notes.newNoteLabel')}</button>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -166,46 +165,40 @@ export default function NotesSection({ currentUser }) {
           )}
         </div>
 
-        <div className="hidden rounded-3xl border border-slate-200 p-6 shadow-sm lg:block">
-          <h3 className="text-lg font-semibold ">Editor preview</h3>
-          <p className="mt-3 text-sm text-slate-500">
-            Choose a note to open it in the editor. Notes save automatically when you move away.
-          </p>
+        <div className="hidden rounded-3xl border border-border p-6 shadow-sm lg:block">
+          <h3 className="text-lg font-semibold ">{tr('notes.editorPreview')}</h3>
+          <p className="mt-3 text-sm text-slate-500">{tr('notes.chooseANoteToOpenItIn')}</p>
           <div className="mt-6 grid gap-3 text-sm">
             <div className="rounded-2xl  p-4">
-              <p className="font-semibold">Tip</p>
-              <p className="mt-1">Use headings with # and bullets with - for fast note formatting.</p>
+              <p className="font-semibold">{tr('notes.tip')}</p>
+              <p className="mt-1">{tr('notes.useHeadingsWithAndBulletsWithFor')}</p>
             </div>
             <div className="rounded-2xl p-4">
-              <p className="font-semibold">Hint</p>
-              <p className="mt-1">Focus on writing and organizing notes without image attachments.</p>
+              <p className="font-semibold">{tr('notes.hint')}</p>
+              <p className="mt-1">{tr('notes.focusOnWritingAndOrganizingNotesWithout')}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className={`fixed inset-y-0 right-0 z-50 w-full  border-l border-slate-200 shadow-2xl transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:border-l-0 lg:shadow-none lg:w-[42rem] ${selectedNote ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div className={`fixed inset-y-0 end-0 z-50 w-full  border-s border-border shadow-2xl transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:border-s-0 lg:shadow-none lg:w-[42rem] ${selectedNote ? 'translate-x-0' : 'translate-x-full'}`}>
         {selectedNote ? (
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between gap-4 border-b border-slate-200  px-4 py-4 lg:px-6">
+            <div className="flex items-center justify-between gap-4 border-b border-border  px-4 py-4 lg:px-6">
               <div>
-                <p className="text-sm font-semibold ">Editing note</p>
-                <p className="text-xs text-slate-500">{selectedNote.title || 'Untitled'}</p>
+                <p className="text-sm font-semibold ">{tr('notes.editingNote')}</p>
+                <p className="text-xs text-slate-500">{selectedNote.title || tr('common.untitled')}</p>
               </div>
               <div className="flex items-center gap-2">
-                {saving && <span className="text-xs text-slate-500">Saving...</span>}
+                {saving && <span className="text-xs text-slate-500">{tr('common.saving')}</span>}
                 <button
                   onClick={handleBlurSave}
-                  className="rounded-2xl bg-[#101a38] px-4 py-2 text-sm font-semibold text-white hover:bg-[#17234f] transition-colors"
-                >
-                  Save
-                </button>
+                  className="rounded-2xl bg-hero px-4 py-2 text-sm font-semibold text-white hover:bg-hero transition-colors"
+                >{tr('common.save')}</button>
                 <button
                   onClick={() => setSelectedNote(null)}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
-                >
-                  Close
-                </button>
+                  className="rounded-2xl border border-border bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+                >{tr('common.close')}</button>
               </div>
             </div>
             <div className="overflow-auto p-4 lg:p-6">
@@ -224,9 +217,7 @@ export default function NotesSection({ currentUser }) {
             </div>
           </div>
         ) : (
-          <div className="flex h-full items-center justify-center rounded-3xl border  p-8 text-center">
-            Select a note to open it in the editor.
-          </div>
+          <div className="flex h-full items-center justify-center rounded-3xl border  p-8 text-center">{tr('notes.selectANoteToOpenItIn')}</div>
         )}
 
         {selectedNote && <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={() => setSelectedNote(null)} />}

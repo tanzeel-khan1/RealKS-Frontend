@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
 import api from "@/api/apiClient";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const DeleteActivity = () => {
+  const { t: tr } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [activitiesCount, setActivitiesCount] = useState(0);
 
@@ -54,7 +56,7 @@ const DeleteActivity = () => {
       console.error(error);
 
       toast.error(
-        error.message || "Failed to delete activities"
+        error.message || tr('notices.deleteActivity')
       );
     } finally {
       setLoading(false);
@@ -75,34 +77,25 @@ const DeleteActivity = () => {
           `}
         >
           {loading
-            ? "Deleting..."
-            : `Delete All Activities (${activitiesCount})`}
+            ? tr('activity.deleting')
+            : tr('activity.deleteAll', { count: activitiesCount })}
         </button>
       </AlertDialogTrigger>
 
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            Delete All Activities?
-          </AlertDialogTitle>
+          <AlertDialogTitle>{tr('activity.deleteAllActivities')}</AlertDialogTitle>
 
-          <AlertDialogDescription>
-            This action cannot be undone. All activities for this
-            company will be permanently deleted.
-          </AlertDialogDescription>
+          <AlertDialogDescription>{tr('activity.thisActionCannotBeUndoneAllActivities')}</AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel>{tr('common.cancel')}</AlertDialogCancel>
 
           <AlertDialogAction
             onClick={handleDelete}
             className="bg-red-600 text-white hover:bg-red-700"
-          >
-            Delete
-          </AlertDialogAction>
+          >{tr('common.delete')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

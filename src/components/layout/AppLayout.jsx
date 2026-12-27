@@ -76,8 +76,8 @@ export default function AppLayout() {
   const mainMargin = isDesktop ? sidebarWidth : 0;
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(100%_65%_at_4%_0%,hsl(var(--primary)/0.07),transparent_58%),radial-gradient(80%_60%_at_100%_5%,hsl(218_45%_62%/0.055),transparent_55%),linear-gradient(180deg,hsl(var(--background)),hsl(var(--background))_72%,hsl(var(--primary)/0.018))]" />
+    <div className="workspace-theme min-h-screen bg-background relative">
+      <div className="pointer-events-none fixed inset-0 z-0 bg-background" />
       {/* Mobile backdrop */}
       <AnimatePresence>
         {mobileOpen && (
@@ -94,10 +94,10 @@ export default function AppLayout() {
       {/* Sidebar */}
       <div
         style={{
-          transform: isDesktop ? 'translateX(0)' : mobileOpen ? 'translateX(0)' : 'translateX(-100%)',
+          transform: isDesktop ? 'translateX(0)' : mobileOpen ? 'translateX(0)' : 'translateX(var(--drawer-offset))',
           visibility: (!isDesktop && !mobileOpen) ? 'hidden' : 'visible',
         }}
-        className="fixed top-0 left-0 h-full z-40 transition-transform duration-200 shadow-[0_1px_0_0_hsl(0_0%_100%/_0.06)_inset,10px_0_36px_-12px_rgba(0,0,0,0.4)] backdrop-blur-2xl"
+        className="fixed top-0 start-0 h-full z-40 transition-transform duration-200 shadow-sm backdrop-blur-md"
       >
         <Sidebar
           companies={companies}
@@ -132,14 +132,14 @@ export default function AppLayout() {
 
       {/* Main content */}
       <main
-        className="company-workspace relative z-10 pt-14 min-h-screen transition-all duration-200"
-        style={{ marginLeft: mainMargin }}
+        className="company-workspace relative z-10 pt-16 min-h-screen transition-all duration-200"
+        style={{ marginInlineStart: mainMargin }}
       >
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="p-4 sm:p-6 xl:p-8"
+          className="mx-auto w-full min-w-0 max-w-[1664px] p-4 sm:p-6 lg:p-8"
         >
           <Outlet context={{ activeCompany, setActiveCompany: handleSetActiveCompany, companies, currentUser }} />
         </motion.div>

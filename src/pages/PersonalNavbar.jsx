@@ -1,10 +1,11 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
+import ThemePicker from '@/components/ThemePicker';
 "use client";
 
 import React, { useEffect, useState } from "react";
 import {
   Search,
-  Sun,
-  Moon,
   ChevronDown,
   Menu,
   X,
@@ -26,6 +27,7 @@ export default function PersonalNavbar(
     { activeSection,
   setActiveSection,}
 ) {
+  const { t: tr } = useTranslation();
     
   const [user, setUser] = useState(null);
   const [showMenu, setShowMenu] = useState(false);
@@ -38,13 +40,6 @@ export default function PersonalNavbar(
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
-
-    const theme = localStorage.getItem("theme") || "light";
-
-    document.documentElement.classList.toggle(
-      "dark",
-      theme === "dark"
-    );
 
     const down = (e) => {
       if (e.key === "k" && (e.ctrlKey || e.metaKey)) {
@@ -61,15 +56,6 @@ export default function PersonalNavbar(
 
   const { t } = useLanguage();
 
-  const toggleTheme = () => {
-    const dark =
-      document.documentElement.classList.toggle("dark");
-
-    localStorage.setItem(
-      "theme",
-      dark ? "dark" : "light"
-    );
-  };
 
   return (
     <>
@@ -77,12 +63,12 @@ export default function PersonalNavbar(
      <header
   className="
   hidden md:flex
-  fixed md:top-0 top-4 right-0 md:left-60
+  fixed md:top-0 top-4 end-0 md:start-60
   h-16 px-6 z-50
   items-center justify-between
   backdrop-blur-xl
-  bg-sidebar dark:bg-zinc-950/70
-  border-b border-zinc-200 dark:border-zinc-800
+  bg-sidebar
+  border-b border-border
   shadow-sm
 "
 >
@@ -91,7 +77,7 @@ export default function PersonalNavbar(
           <h1 className="font-bold text-lg">
             {t('navbar.dashboard')}
           </h1>
-          <p className="text-xs text-zinc-500 hidden md:block">
+          <p className="text-xs text-muted-foreground hidden md:block">
             {t('navbar.welcome')} 👋
           </p>
         </div>
@@ -106,13 +92,13 @@ export default function PersonalNavbar(
               items-center justify-between
               w-72 px-4 py-2
               rounded-xl
-              bg-zinc-100 dark:bg-zinc-900
+              bg-muted
               border
             "
           >
             <div className="flex items-center gap-2">
               <Search size={16} />
-              <span className="text-sm text-zinc-500">
+              <span className="text-sm text-muted-foreground">
                 {t('navbar.searchTabs')}
               </span>
             </div>
@@ -131,19 +117,7 @@ export default function PersonalNavbar(
           <LanguageSwitcher />
 
           {/* Theme */}
-          <button
-            onClick={toggleTheme}
-            className="
-              h-10 w-10
-              rounded-xl
-              border
-              flex items-center justify-center
-              bg-white dark:bg-zinc-900
-            "
-          >
-            <Sun className="h-5 w-5 dark:hidden" />
-            <Moon className="hidden dark:block h-5 w-5" />
-          </button>
+          <ThemePicker />
 
           {/* Mobile Menu */}
           <button
@@ -168,8 +142,7 @@ export default function PersonalNavbar(
               className="
                 flex items-center gap-3
                 px-2 py-1 rounded-xl
-                hover:bg-zinc-100
-                dark:hover:bg-zinc-900
+                hover:bg-muted
               "
             >
               <div className="relative">
@@ -177,10 +150,7 @@ export default function PersonalNavbar(
                   className="
                   w-11 h-11
                   rounded-full
-                  bg-gradient-to-r
-                  from-blue-500
-                  to-purple-600
-                  text-white
+                  bg-primary text-primary-foreground
                   flex items-center justify-center
                   font-bold
                 "
@@ -191,21 +161,21 @@ export default function PersonalNavbar(
 
                 <span
                   className="
-                  absolute bottom-0 right-0
+                  absolute bottom-0 end-0
                   h-3 w-3
-                  bg-navy-500
+                  bg-primary
                   rounded-full
                   border-2 border-white
                 "
                 />
               </div>
 
-              <div className="text-left">
+              <div className="text-start">
                 <p className="font-medium text-sm">
-                  {user?.full_name || "User"}
+                  {user?.full_name || tr('common.user')}
                 </p>
 
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-muted-foreground">
                   {user?.email}
                 </p>
               </div>
@@ -229,12 +199,11 @@ export default function PersonalNavbar(
                     y: -10,
                   }}
                   className="
-                    absolute right-0 mt-3
+                    absolute end-0 mt-3
                     w-80
                     rounded-2xl
                     border
-                    bg-white
-                    dark:bg-zinc-900
+                    bg-card
                     shadow-2xl
                     overflow-hidden
                   "
@@ -244,7 +213,7 @@ export default function PersonalNavbar(
                       {user?.full_name}
                     </h3>
 
-                    <p className="text-sm text-zinc-500">
+                    <p className="text-sm text-muted-foreground">
                       {user?.email}
                     </p>
 
@@ -253,13 +222,13 @@ export default function PersonalNavbar(
                       inline-block
                       mt-2 px-3 py-1
                       rounded-full
-                      bg-navy-100
-                      text-navy-700
+                      bg-muted
+                      text-primary
                       text-xs
                     "
                     >
                       {user?.subscription?.plan ||
-                        "Free"}
+                        tr('profile.free')}
                     </div>
                   </div>
 
@@ -278,10 +247,10 @@ export default function PersonalNavbar(
             animate={{ x: 0 }}
             exit={{ x: -250 }}
             className="
-              fixed top-16 left-0
+              fixed top-16 start-0
               w-72 h-screen
-              bg-white dark:bg-zinc-950
-              border-r z-40
+              bg-card
+              border-e z-40
               p-5
             "
           >
@@ -294,11 +263,10 @@ export default function PersonalNavbar(
                     block
                     p-3
                     rounded-xl
-                    hover:bg-zinc-100
-                    dark:hover:bg-zinc-900
+                    hover:bg-muted
                   "
                 >
-                  {tab.label}
+                  {optionLabel(tr, tab.label)}
                 </a>
               ))}
             </div>
@@ -336,15 +304,14 @@ export default function PersonalNavbar(
               <Command
                 className="
                 rounded-2xl
-                bg-white
-                dark:bg-zinc-900
+                bg-card
                 border
                 shadow-2xl
                 overflow-hidden
               "
               >
                 <Command.Input
-                  placeholder="Search tabs..."
+                  placeholder={tr('profile.searchTabs')}
                   className="
                     w-full
                     p-4
@@ -364,11 +331,10 @@ export default function PersonalNavbar(
       className="
         px-4 py-3
         cursor-pointer
-        hover:bg-zinc-100
-        dark:hover:bg-zinc-800
+        hover:bg-muted
       "
     >
-      {tab.label}
+      {optionLabel(tr, tab.label)}
     </Command.Item>
   ))}
 </Command.List>

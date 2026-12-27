@@ -1,10 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/api/apiClient';
 import { motion } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Receipt, FileText, Users, FolderOpen, DollarSign, CheckCircle } from 'lucide-react';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 
 const iconMap = {
   expense: Receipt,
@@ -16,6 +17,7 @@ const iconMap = {
 };
 
 export default function ActivityFeed({ companyId }) {
+  const { t: tr } = useTranslation();
   const { data: activities = [] } = useQuery({
     queryKey: ['activities', companyId],
     queryFn: () => companyId
@@ -26,10 +28,10 @@ export default function ActivityFeed({ companyId }) {
 
   return (
     <div className="bg-card border border-border rounded-xl p-5">
-      <h3 className="font-semibold text-sm mb-4">Recent Activity</h3>
+      <h3 className="font-semibold text-sm mb-4">{tr('metrics.recentActivity')}</h3>
       <ScrollArea className="h-72">
         {activities.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">No activity yet</p>
+          <p className="text-sm text-muted-foreground text-center py-8">{tr('metrics.noActivityYet')}</p>
         ) : (
           <div className="space-y-3">
             {activities.map((a, i) => {

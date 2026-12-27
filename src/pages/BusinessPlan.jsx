@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -6,7 +8,7 @@ import { Search, Save, CheckCircle, Circle, ChevronDown, ChevronRight } from 'lu
 import { Input } from '@/components/ui/input';
 import NoCompanyBanner from '@/components/ui/NoCompanyBanner';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 
 // ── Section definitions ────────────────────────────────────────────────────────
 const CATEGORIES = [
@@ -14,7 +16,7 @@ const CATEGORIES = [
   { id: 'product',    label: 'Product',     color: 'text-purple-600', bg: 'bg-purple-500/10' },
   { id: 'market',     label: 'Market',      color: 'text-cyan-600',   bg: 'bg-cyan-500/10' },
   { id: 'strategy',   label: 'Strategy',    color: 'text-orange-600', bg: 'bg-orange-500/10' },
-  { id: 'finance',    label: 'Finance',     color: 'text-navy-800',  bg: 'bg-navy-500/10' },
+  { id: 'finance',    label: 'Finance',     color: 'text-primary',  bg: 'bg-primary/10' },
   { id: 'team',       label: 'Team',        color: 'text-pink-600',   bg: 'bg-pink-500/10' },
   { id: 'risk',       label: 'Risk',        color: 'text-red-600',    bg: 'bg-red-500/10' },
   { id: 'goals',      label: 'Goals',       color: 'text-indigo-600', bg: 'bg-indigo-500/10' },
@@ -55,12 +57,12 @@ const SECTIONS = [
 
 const COLORS = ['blue', 'green', 'purple', 'orange', 'pink', 'yellow'];
 const COLOR_DOT = {
-  blue: 'bg-blue-500',   green: 'bg-navy-700', purple: 'bg-purple-500',
+  blue: 'bg-blue-500',   green: 'bg-primary', purple: 'bg-purple-500',
   orange: 'bg-orange-500', pink: 'bg-pink-500', yellow: 'bg-yellow-500',
 };
 const COVER_GRADIENTS = {
   blue: 'from-blue-200 to-cyan-100',
-  green: 'from-navy-200 to-sky-100',
+  green: 'from-muted to-sky-100',
   purple: 'from-purple-200 to-pink-100',
   orange: 'from-orange-200 to-yellow-100',
   pink: 'from-pink-200 to-rose-100',
@@ -72,6 +74,7 @@ function getCatStyle(catId) {
 }
 
 export default function BusinessPlan() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies, currentUser } = useOutletContext();
   const companyId = activeCompany?.id;
   const queryClient = useQueryClient();
@@ -104,7 +107,7 @@ export default function BusinessPlan() {
     },
     onError: () => {
       setSaving(false);
-      toast.error('Failed to save');
+      toast.error(tr('plan.failedToSave'));
     },
   });
 
@@ -150,7 +153,7 @@ export default function BusinessPlan() {
     sections: SECTIONS.filter(s => {
       if (s.category !== cat.id) return false;
       if (filterCat !== 'all' && s.category !== filterCat) return false;
-      if (search) return s.title.toLowerCase().includes(search.toLowerCase());
+      if (search) return tr('planTitles.' + s.type).toLowerCase().includes(search.toLowerCase()) || s.title.toLowerCase().includes(search.toLowerCase());
       return true;
     }),
   })).filter(g => g.sections.length > 0);
@@ -161,17 +164,16 @@ export default function BusinessPlan() {
     <div className="flex h-[calc(100vh-80px)] -m-6 bg-background overflow-hidden">
 
       {/* ── LEFT PANEL ──────────────────────────────────────────────────────── */}
-      <div className="w-72 flex-shrink-0 border-r border-border flex flex-col bg-card">
+      <div className="w-72 flex-shrink-0 border-e border-border flex flex-col bg-card">
 
         {/* Header */}
         <div className="px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2">
             <span className="text-lg">📁</span>
-            <span className="text-sm font-bold">Business Plan</span>
+            <span className="text-sm font-bold">{tr('plan.businessPlan')}</span>
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5">
-            {totalWritten}/{SECTIONS.length} sections written
-          </p>
+            {totalWritten}/{SECTIONS.length} {tr('plan.sectionsWritten')}</p>
           {/* Progress bar */}
           <div className="h-1 bg-muted rounded-full mt-2 overflow-hidden">
             <div
@@ -186,16 +188,14 @@ export default function BusinessPlan() {
           <button
             onClick={() => setFilterCat('all')}
             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full transition-colors ${filterCat === 'all' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
-          >
-            All
-          </button>
+          >{tr('common.all')}</button>
           {CATEGORIES.map(c => (
             <button
               key={c.id}
               onClick={() => setFilterCat(c.id)}
               className={`text-[10px] font-semibold px-2 py-0.5 rounded-full transition-colors ${filterCat === c.id ? `bg-primary text-primary-foreground` : `bg-muted text-muted-foreground hover:bg-muted/80`}`}
             >
-              {c.label}
+              {optionLabel(tr, c.label)}
             </button>
           ))}
         </div>
@@ -203,12 +203,12 @@ export default function BusinessPlan() {
         {/* Search */}
         <div className="px-3 py-2 border-b border-border">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search sections..."
-              className="pl-8 h-8 text-xs bg-muted border-0"
+              placeholder={tr('plan.searchSections')}
+              className="ps-8 h-8 text-xs bg-muted border-0"
             />
           </div>
         </div>
@@ -222,13 +222,13 @@ export default function BusinessPlan() {
                 {/* Category header */}
                 <button
                   onClick={() => toggleCat(group.id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-muted/40 transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-start hover:bg-muted/40 transition-colors"
                 >
                   {isCollapsed
                     ? <ChevronRight className="w-3 h-3 text-muted-foreground" />
                     : <ChevronDown className="w-3 h-3 text-muted-foreground" />}
-                  <span className={`text-[10px] font-bold uppercase tracking-widest ${group.color}`}>{group.label}</span>
-                  <span className="text-[10px] text-muted-foreground ml-auto">
+                  <span className={`text-[10px] font-bold uppercase tracking-widest ${group.color}`}>{optionLabel(tr, group.label)}</span>
+                  <span className="text-[10px] text-muted-foreground ms-auto">
                     {group.sections.filter(s => getSaved(s.type)?.content?.trim()).length}/{group.sections.length}
                   </span>
                 </button>
@@ -242,21 +242,21 @@ export default function BusinessPlan() {
                     <button
                       key={section.type}
                       onClick={() => selectSection(section.type)}
-                      className={`w-full text-left px-4 py-2.5 border-b border-border/50 transition-colors hover:bg-muted/50 flex items-center gap-3
-                        ${isActive ? 'bg-primary/10 border-l-2 border-l-primary' : ''}`}
+                      className={`w-full text-start px-4 py-2.5 border-b border-border/50 transition-colors hover:bg-muted/50 flex items-center gap-3
+                        ${isActive ? 'bg-primary/10 border-s-2 border-s-primary' : ''}`}
                     >
                       <span className="text-base flex-shrink-0">{section.icon}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{section.title}</p>
+                        <p className="text-xs font-semibold text-foreground truncate">{tr('planTitles.' + section.type)}</p>
                         {hasContent
                           ? <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                               {saved.content.slice(0, 45)}...
                             </p>
-                          : <p className="text-[10px] text-muted-foreground/50 mt-0.5">Not written yet</p>
+                          : <p className="text-[10px] text-muted-foreground/50 mt-0.5">{tr('plan.notWrittenYet')}</p>
                         }
                       </div>
                       {hasContent
-                        ? <CheckCircle className="w-3.5 h-3.5 text-navy-500 flex-shrink-0" />
+                        ? <CheckCircle className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                         : <Circle className="w-3.5 h-3.5 text-muted-foreground/30 flex-shrink-0" />
                       }
                     </button>
@@ -300,15 +300,14 @@ export default function BusinessPlan() {
 
               {/* Save button */}
               <div className="flex items-center gap-2">
-                {saving && <span className="text-xs text-muted-foreground">Saving...</span>}
-                {saved && <span className="text-xs text-navy-600 flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" />Saved</span>}
+                {saving && <span className="text-xs text-muted-foreground">{tr('common.saving')}</span>}
+                {saved && <span className="text-xs text-primary flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" />{tr('common.saved')}</span>}
                 <button
                   onClick={handleSaveClick}
                   disabled={saving}
                   className="flex items-center gap-1.5 px-4 py-1.5 bg-foreground text-background rounded-lg text-sm font-semibold hover:opacity-80 transition-opacity disabled:opacity-50"
                 >
-                  <Save className="w-3.5 h-3.5" /> Save
-                </button>
+                  <Save className="w-3.5 h-3.5" /> {tr('common.save')}</button>
               </div>
             </div>
 
@@ -320,8 +319,7 @@ export default function BusinessPlan() {
                   <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold">
                     {currentUser.full_name?.[0] || currentUser.email?.[0]?.toUpperCase()}
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    Created by <strong>{currentUser.full_name || currentUser.email}</strong>
+                  <span className="text-xs text-muted-foreground">{tr('common.createdBy')} <strong>{currentUser.full_name || currentUser.email}</strong>
                     {selectedSaved?.updated_date ? ` · ${format(new Date(selectedSaved.updated_date), 'MMM d, yyyy')}` : ''}
                   </span>
                 </div>
@@ -330,22 +328,22 @@ export default function BusinessPlan() {
               {/* Section title */}
               <div className="flex items-center gap-3 mb-2">
                 <span className="text-3xl">{selectedDef.icon}</span>
-                <h1 className="text-2xl font-bold">{selectedDef.title}</h1>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ml-1 ${getCatStyle(selectedDef.category).bg} ${getCatStyle(selectedDef.category).color}`}>
-                  {getCatStyle(selectedDef.category).label}
+                <h1 className="text-2xl font-bold">{tr('planTitles.' + selectedDef.type)}</h1>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ms-1 ${getCatStyle(selectedDef.category).bg} ${getCatStyle(selectedDef.category).color}`}>
+                  {optionLabel(tr, getCatStyle(selectedDef.category).label)}
                 </span>
               </div>
 
               {/* Hint */}
-              <p className="text-xs text-muted-foreground italic mb-5 leading-relaxed border-l-2 border-border pl-3 whitespace-pre-line">
-                {selectedDef.hint}
+              <p className="text-xs text-muted-foreground italic mb-5 leading-relaxed border-s-2 border-border ps-3 whitespace-pre-line">
+                {tr('planHints.' + selectedDef.type)}
               </p>
 
               {/* Text editor */}
               <textarea
                 value={content}
                 onChange={e => setContent(e.target.value)}
-                placeholder={`Start writing your ${selectedDef.title}...`}
+                placeholder={tr('plan.startWriting', { section: tr('planTitles.' + selectedDef.type) })}
                 className="w-full min-h-[380px] bg-transparent border-0 outline-none text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/40 resize-none font-sans"
                 onKeyDown={e => {
                   if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -361,19 +359,15 @@ export default function BusinessPlan() {
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground gap-4 px-8">
             <span className="text-6xl opacity-40">📁</span>
             <div className="text-center">
-              <p className="text-base font-semibold text-foreground">Select a section</p>
-              <p className="text-sm mt-1 max-w-sm">
-                Choose any section from the left panel to start writing your business plan.
-                {totalWritten === 0 && ' Start with the Executive Summary.'}
+              <p className="text-base font-semibold text-foreground">{tr('plan.selectASection')}</p>
+              <p className="text-sm mt-1 max-w-sm">{tr('plan.chooseAnySectionFromTheLeftPanel')}{totalWritten === 0 && tr('plan.startWithTheExecutiveSummary')}
               </p>
             </div>
             {totalWritten === 0 && (
               <button
                 onClick={() => selectSection('executive_summary')}
                 className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors"
-              >
-                📋 Start with Executive Summary
-              </button>
+              >{tr('plan.startWithExecutiveSummary')}</button>
             )}
           </div>
         )}

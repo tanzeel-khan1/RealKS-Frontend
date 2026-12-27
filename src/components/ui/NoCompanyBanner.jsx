@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
  * Pass `hasNoCompanies={true}` when the user has zero companies at all.
  */
 export default function NoCompanyBanner({ hasNoCompanies = false }) {
+  const { t: tr } = useTranslation();
   const navigate = useNavigate();
   return (
     <div className="flex flex-col items-center justify-center py-28 text-muted-foreground gap-4">
@@ -16,18 +18,17 @@ export default function NoCompanyBanner({ hasNoCompanies = false }) {
       </div>
       <div className="text-center">
         <p className="text-base font-semibold text-foreground">
-          {hasNoCompanies ? 'No company yet' : 'No company selected'}
+          {hasNoCompanies ? tr('welcome.noCompanyYet') : tr('welcome.noCompanySelected')}
         </p>
         <p className="text-sm mt-1 max-w-xs">
           {hasNoCompanies
-            ? 'First create your company — then you can add expenses, invoices, employees, and more.'
-            : 'Select a company from the sidebar to view and manage its data.'}
+            ? tr('welcome.firstCreateYourCompanyThenYouCan')
+            : tr('welcome.selectACompanyFromTheSidebarTo')}
         </p>
       </div>
       {hasNoCompanies && (
         <Button onClick={() => navigate('/personal/companies/new')} className="gap-2 mt-1">
-          <Building2 className="w-4 h-4" /> Create Company
-        </Button>
+          <Building2 className="w-4 h-4" /> {tr('common.createCompany')}</Button>
       )}
     </div>
   );

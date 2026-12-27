@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 
 import React, { useState, useEffect } from 'react';
 import DeleteConfirmDialog from '@/components/ui/DeleteConfirmDialog';
@@ -64,6 +66,7 @@ const getInitialForm = () => ({
 const getInvestorId = (investor) => investor?.id || investor?._id;
 
 export default function Investors() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies, currentUser } = useOutletContext();
   const companyId = activeCompany?.id || activeCompany?._id;
   const currency = activeCompany?.currency || 'USD';
@@ -231,7 +234,7 @@ const openAdd = () => {
   closeDialog();
 },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || error.message || 'Failed to add investor');
+      toast.error(error?.response?.data?.message || error.message || tr('notices.investorAddError'));
     },
   });
 
@@ -240,11 +243,11 @@ const openAdd = () => {
     onSuccess: (inv) => {
       queryClient.invalidateQueries({ queryKey: ['investors', companyId] });
       logActivity(`Investor updated: ${inv.name}`, `Role: ${inv.role}`);
-      toast.success(`Investor "${inv.name}" updated`);
+      toast.success(tr('notices.investorUpdated', { name: inv.name }));
       closeDialog();
     },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || error.message || 'Failed to update investor');
+      toast.error(error?.response?.data?.message || error.message || tr('notices.investorUpdateError'));
     },
   });
 
@@ -252,16 +255,16 @@ const openAdd = () => {
     mutationFn: (id) => api.entities.Investor.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['investors', companyId] });
-      toast.success('Investor removed');
+      toast.success(tr('investors.investorRemoved'));
     },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || error.message || 'Failed to delete investor');
+      toast.error(error?.response?.data?.message || error.message || tr('notices.investorDeleteError'));
     },
   });
 
   const handleSubmit = () => {
     if (!form.name.trim()) {
-      toast.error('Investor name is required');
+      toast.error(tr('investors.investorNameIsRequired'));
       return;
     }
 
@@ -277,12 +280,12 @@ const openAdd = () => {
     );
 
     if (hasInvalidAgreement) {
-      toast.error('Agreement title and description both are required');
+      toast.error(tr('investors.agreementTitleAndDescriptionBothAreRequired'));
       return;
     }
 
     if (cleanedAgreements.length > 4) {
-      toast.error('Maximum 4 agreements are allowed');
+      toast.error(tr('investors.maximum4AgreementsAreAllowed'));
       return;
     }
 
@@ -313,7 +316,7 @@ const openAdd = () => {
     const id = getInvestorId(deleteTarget);
 
     if (!id) {
-      toast.error('Investor id not found');
+      toast.error(tr('investors.investorIdNotFound'));
       return;
     }
 
@@ -343,51 +346,47 @@ const totalInvested = activeInvestors.reduce(
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Investors</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Manage partners and ownership
-          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('investors.investors')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{tr('investors.managePartnersAndOwnership')}</p>
         </div>
 
         <Button onClick={openAdd} disabled={!companyId} className="gap-2">
-          <Plus className="w-4 h-4" />
-          Add Investor
-        </Button>
+          <Plus className="w-4 h-4" />{tr('investors.addInvestor')}</Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-xl p-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-card border border-border rounded-2xl p-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <Users className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Investors</p>
+              <p className="text-sm text-muted-foreground">{tr('investors.totalInvestors')}</p>
               {/* <p className="text-xl font-bold">{investors.length}</p> */}
               <p className="text-xl font-bold">{activeInvestors.length}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-card border border-border rounded-2xl p-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-chart-2/10 flex items-center justify-center">
               <Percent className="w-5 h-5 text-chart-2" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Allocated Equity</p>
+              <p className="text-sm text-muted-foreground">{tr('investors.allocatedEquity')}</p>
               <p className="text-xl font-bold">{totalEquity}%</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5">
+        <div className="bg-card border border-border rounded-2xl p-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-chart-3/10 flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-chart-3" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Invested</p>
+              <p className="text-sm text-muted-foreground">{tr('common.totalInvested')}</p>
               <p className="text-xl font-bold">
                 {formatCurrency(totalInvested, currency)}
               </p>
@@ -396,7 +395,7 @@ const totalInvested = activeInvestors.reduce(
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
         {isLoading ? (
           <TableSkeleton rows={5} cols={6} />
         ) : (
@@ -404,25 +403,13 @@ const totalInvested = activeInvestors.reduce(
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Name
-                  </th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Role
-                  </th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Equity
-                  </th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Invested
-                  </th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Agreements
-                  </th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">
-                    Status
-                  </th>
-                  <th className="text-right text-xs font-semibold text-muted-foreground px-5 py-3"></th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.name')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('investors.role')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('investors.equity')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.invested')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('investors.agreements')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.status')}</th>
+                  <th className="text-end text-xs font-semibold text-muted-foreground px-5 py-3"></th>
                 </tr>
               </thead>
 
@@ -453,7 +440,7 @@ const totalInvested = activeInvestors.reduce(
 
                       <td className="px-5 py-3.5">
                         <Badge variant="secondary" className="capitalize text-xs">
-                          {inv.role?.replace('_', ' ')}
+                          {optionLabel(tr, inv.role)}
                         </Badge>
                       </td>
 
@@ -477,11 +464,11 @@ const totalInvested = activeInvestors.reduce(
                               : 'bg-muted text-muted-foreground'
                           }`}
                         >
-                          {inv.status || 'active'}
+                          {optionLabel(tr, inv.status || 'active')}
                         </Badge>
                       </td>
 
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3.5 text-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon">
@@ -491,17 +478,13 @@ const totalInvested = activeInvestors.reduce(
 
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => openEdit(inv)}>
-                              <Pencil className="w-4 h-4 mr-2" />
-                              Edit
-                            </DropdownMenuItem>
+                              <Pencil className="w-4 h-4 me-2" />{tr('common.edit')}</DropdownMenuItem>
 
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-chart-5"
                               onClick={() => setDeleteTarget(inv)}
                             >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
+                              <Trash2 className="w-4 h-4 me-2" />{tr('common.delete')}</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
@@ -512,9 +495,7 @@ const totalInvested = activeInvestors.reduce(
             </table>
 
             {investors.length === 0 && (
-              <div className="text-center py-12 text-muted-foreground text-sm">
-                No investors yet. Add your first partner.
-              </div>
+              <div className="text-center py-12 text-muted-foreground text-sm">{tr('investors.noInvestorsYetAddYourFirstPartner')}</div>
             )}
           </>
         )}
@@ -538,15 +519,13 @@ const totalInvested = activeInvestors.reduce(
       <div className="flex items-start justify-between gap-4">
         <div>
           <DialogTitle className="text-xl font-semibold">
-            {editing ? 'Edit Investor' : 'Add Investor'}
+            {editing ? tr('investors.editInvestor') : tr('investors.addInvestor')}
           </DialogTitle>
-          <p className="text-sm text-muted-foreground mt-1">
-            Add investor details, ownership, investment amount, and agreements.
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">{tr('investors.addInvestorDetailsOwnershipInvestmentAmountAnd')}</p>
         </div>
 
         <Badge variant="secondary" className="capitalize">
-          {form.role?.replace('_', ' ')}
+          {optionLabel(tr, form.role)}
         </Badge>
       </div>
     </DialogHeader>
@@ -554,15 +533,13 @@ const totalInvested = activeInvestors.reduce(
     <div className="max-h-[68vh] overflow-y-auto px-6 py-5 space-y-6">
       <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold">Basic Information</h3>
-          <p className="text-xs text-muted-foreground mt-1">
-            Main profile details for this investor.
-          </p>
+          <h3 className="text-sm font-semibold">{tr('investors.basicInformation')}</h3>
+          <p className="text-xs text-muted-foreground mt-1">{tr('investors.mainProfileDetailsForThisInvestor')}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label>Name</Label>
+            <Label>{tr('common.name')}</Label>
             <Input
               value={form.name}
               onChange={(e) =>
@@ -571,13 +548,13 @@ const totalInvested = activeInvestors.reduce(
                   name: e.target.value,
                 })
               }
-              placeholder="Full name"
+              placeholder={tr('common.fullName')}
               className="h-11"
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Email</Label>
+            <Label>{tr('common.email')}</Label>
             <Input
               value={form.user_email}
               onChange={(e) =>
@@ -586,14 +563,14 @@ const totalInvested = activeInvestors.reduce(
                   user_email: e.target.value,
                 })
               }
-              placeholder="Email address"
+              placeholder={tr('common.emailAddress')}
               className="h-11"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label>Role</Label>
+          <Label>{tr('investors.role')}</Label>
           <Select
             value={form.role}
             onValueChange={(value) =>
@@ -610,7 +587,7 @@ const totalInvested = activeInvestors.reduce(
             <SelectContent>
               {roles.map((role) => (
                 <SelectItem key={role} value={role} className="capitalize">
-                  {role.replace('_', ' ')}
+                  {optionLabel(tr, role)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -619,16 +596,16 @@ const totalInvested = activeInvestors.reduce(
 
         {isOwner && contracts.length > 0 && (
           <div className="space-y-2">
-            <Label>Assign Contract <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Label>{tr('investors.assignContract')} <span className="text-muted-foreground font-normal">{tr('investors.optional')}</span></Label>
             <Select
               value={form.contract_id || 'none'}
               onValueChange={(v) => setForm({ ...form, contract_id: v === 'none' ? '' : v })}
             >
               <SelectTrigger className="h-11">
-                <SelectValue placeholder="No contract" />
+                <SelectValue placeholder={tr('investors.noContract')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No contract</SelectItem>
+                <SelectItem value="none">{tr('investors.noContract')}</SelectItem>
                 {contracts.map((c) => (
                   <SelectItem key={c.id || c._id} value={c.id || c._id}>
                     {c.title}
@@ -637,9 +614,7 @@ const totalInvested = activeInvestors.reduce(
               </SelectContent>
             </Select>
             {form.user_email && form.contract_id && (
-              <p className="text-xs text-navy-600 dark:text-navy-400">
-                This user will receive an invitation and must agree to the contract before getting access.
-              </p>
+              <p className="text-xs text-primary dark:text-primary">{tr('investors.thisUserWillReceiveAnInvitationAnd')}</p>
             )}
           </div>
         )}
@@ -647,15 +622,13 @@ const totalInvested = activeInvestors.reduce(
 
       <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold">Investment Details</h3>
-          <p className="text-xs text-muted-foreground mt-1">
-            Equity and invested amount for this investor.
-          </p>
+          <h3 className="text-sm font-semibold">{tr('investors.investmentDetails')}</h3>
+          <p className="text-xs text-muted-foreground mt-1">{tr('investors.equityAndInvestedAmountForThisInvestor')}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label>Equity Percentage</Label>
+            <Label>{tr('investors.equityPercentage')}</Label>
             <div className="relative">
               <Input
                 type="number"
@@ -666,19 +639,19 @@ const totalInvested = activeInvestors.reduce(
                     equity_percentage: Number(e.target.value),
                   })
                 }
-                className="h-11 pr-10"
+                className="h-11 pe-10"
                 placeholder="0"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              <span className="absolute end-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                 %
               </span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Total Invested</Label>
+            <Label>{tr('common.totalInvested')}</Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                 {getCurrencySymbol(currency).trim()}
               </span>
               <Input
@@ -690,7 +663,7 @@ const totalInvested = activeInvestors.reduce(
                     total_invested: Number(e.target.value),
                   })
                 }
-                className="h-11 pl-8"
+                className="h-11 ps-8"
                 placeholder="0"
               />
             </div>
@@ -708,9 +681,7 @@ const totalInvested = activeInvestors.reduce(
           variant="outline"
           onClick={closeDialog}
           disabled={createMutation.isPending || updateMutation.isPending}
-        >
-          Cancel
-        </Button>
+        >{tr('common.cancel')}</Button>
 
         <Button
           onClick={handleSubmit}
@@ -721,7 +692,7 @@ const totalInvested = activeInvestors.reduce(
             <Loader2 className="w-4 h-4 animate-spin" />
           )}
 
-          {editing ? 'Update Investor' : 'Add Investor'}
+          {editing ? tr('investors.updateInvestor') : tr('investors.addInvestor')}
         </Button>
       </div>
     </DialogFooter>

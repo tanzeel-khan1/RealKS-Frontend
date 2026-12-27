@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
   AlertDialog,
@@ -11,18 +12,17 @@ import {
 } from '@/components/ui/alert-dialog';
 
 export default function LogoutConfirmDialog({ open, onOpenChange, onConfirm }) {
+  const { t: tr } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Log out?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to log out? You will need to sign in again to access your account.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{tr('account.logOut')}</AlertDialogTitle>
+          <AlertDialogDescription>{tr('account.areYouSureYouWantToLog')}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Log out</AlertDialogAction>
+          <AlertDialogCancel>{tr('common.cancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>{tr('account.logOutLabel')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

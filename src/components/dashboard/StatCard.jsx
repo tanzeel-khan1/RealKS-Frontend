@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 export default function StatCard({ title, value, change, changeLabel, icon: Icon, index = 0 }) {
+  const { t: tr } = useTranslation();
   const isPositive = change >= 0;
 
   return (
@@ -26,12 +28,12 @@ export default function StatCard({ title, value, change, changeLabel, icon: Icon
           {isPositive ? (
             <TrendingUp className="w-3.5 h-3.5 text-primary" />
           ) : (
-            <TrendingDown className="w-3.5 h-3.5 text-destructive" />
+            <TrendingDown className="w-3.5 h-3.5 text-chart-5" />
           )}
-          <span className={`text-xs font-semibold ${isPositive ? 'text-primary' : 'text-destructive'}`}>
+          <span className={`text-xs font-semibold ${isPositive ? 'text-primary' : 'text-chart-5'}`}>
             {isPositive ? '+' : ''}{change}%
           </span>
-          <span className="text-xs text-muted-foreground">{changeLabel || 'vs last month'}</span>
+          <span className="text-xs text-muted-foreground">{changeLabel || tr('metrics.vsLastMonth')}</span>
         </div>
       )}
     </motion.div>

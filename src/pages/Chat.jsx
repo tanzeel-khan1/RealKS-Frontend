@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '@/api/apiClient';
@@ -5,6 +6,7 @@ import { MessageSquare, Users } from 'lucide-react';
 import ChatBox, { Avatar } from '@/components/chat/ChatBox';
 
 export default function Chat() {
+  const { t: tr } = useTranslation();
   const { activeCompany } = useOutletContext();
   const companyId = activeCompany?.id;
   const [currentUser, setCurrentUser] = useState(null);
@@ -26,10 +28,9 @@ export default function Chat() {
         <MessageSquare className="w-4 h-4 text-primary" />
       </div>
       <div>
-        <p className="text-sm font-semibold">{activeCompany?.name} — Company Chat</p>
-        <p className="text-xs text-navy-500 font-medium flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-navy-500 inline-block" /> Live
-        </p>
+        <p className="text-sm font-semibold">{activeCompany?.name} {tr('chat.companyChat')}</p>
+        <p className="text-xs text-primary font-medium flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" /> {tr('chat.live')}</p>
       </div>
     </div>
   );
@@ -37,9 +38,9 @@ export default function Chat() {
   return (
     <div className="flex h-[calc(100vh-80px)] -m-6 bg-background overflow-hidden">
       {/* LEFT: Participants sidebar */}
-      <div className="w-64 flex-shrink-0 border-r border-border flex-col bg-card hidden md:flex">
+      <div className="w-64 flex-shrink-0 border-e border-border flex-col bg-card hidden md:flex">
         <div className="px-5 py-4 border-b border-border">
-          <h2 className="text-base font-bold">Company Chat</h2>
+          <h2 className="text-base font-bold">{tr('chat.companyChatLabel')}</h2>
           <p className="text-xs text-muted-foreground mt-0.5">{activeCompany?.name}</p>
         </div>
 
@@ -51,9 +52,9 @@ export default function Chat() {
                 <MessageSquare className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold truncate">Group Chat</p>
+                <p className="text-sm font-semibold truncate">{tr('chat.groupChat')}</p>
                 <p className="text-xs text-muted-foreground truncate">
-                  {messages.length > 0 ? (messages[messages.length - 1]?.content || '📎 Attachment')?.slice(0, 28) + '…' : 'No messages yet'}
+                  {messages.length > 0 ? (messages[messages.length - 1]?.content || '📎 Attachment')?.slice(0, 28) + '…' : tr('common.noMessagesYet')}
                 </p>
               </div>
             </div>
@@ -61,11 +62,11 @@ export default function Chat() {
 
           <div className="mt-4 px-4 mb-2">
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-              <Users className="w-3 h-3" /> Members ({participants.length})
+              <Users className="w-3 h-3" /> {tr('chat.members')}{participants.length})
             </p>
           </div>
           {participants.length === 0 ? (
-            <p className="text-xs text-muted-foreground px-4">No one has chatted yet</p>
+            <p className="text-xs text-muted-foreground px-4">{tr('chat.noOneHasChattedYet')}</p>
           ) : (
             participants.map(([email, name]) => (
               <div key={email} className="flex items-center gap-3 px-4 py-2 hover:bg-muted/40 transition-colors">
@@ -91,7 +92,7 @@ export default function Chat() {
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-3">
             <MessageSquare className="w-12 h-12 opacity-20" />
-            <p className="text-sm">Select a company to open chat</p>
+            <p className="text-sm">{tr('chat.selectACompanyToOpenChat')}</p>
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { displayLocale } from '@/i18n/dates';
+import { useTranslation } from 'react-i18next';
 import React, { useMemo } from "react";
 import {
   DollarSign,
@@ -8,7 +10,6 @@ import {
   Download,
 } from "lucide-react";
 import {
-  format,
   subMonths,
   startOfMonth,
   endOfMonth,
@@ -34,6 +35,7 @@ export default function OverviewSection({
   allExpenses,
   activeCompany,
 }) {
+  const { t: tr } = useTranslation();
   const currency = activeCompany?.currency || "USD";
   // ✅ TOTAL (no filters)
   const totalRevenue = allInvoices
@@ -88,12 +90,12 @@ export default function OverviewSection({
         .reduce((s, e) => s + (e.amount || 0), 0);
 
       return {
-        month: format(date, "MMM"),
+        month: date.toLocaleString(displayLocale(), { month: "short" }),
         Revenue: rev,
         Expenses: exp,
       };
     });
-  }, [allInvoices, allExpenses]);
+  }, [allInvoices, allExpenses, tr]);
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
@@ -131,9 +133,7 @@ export default function OverviewSection({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">
-         Overview 
-        </h1>
+        <h1 className="text-2xl font-bold">{tr('personal.overview')}</h1>
       </div>
 
       {/* Export */}
@@ -141,29 +141,28 @@ export default function OverviewSection({
         onClick={handleExportPDF}
         className="flex items-center gap-2 px-3 py-2 rounded-lg border"
       >
-        <Download size={14} /> Export PDF
-      </button>
+        <Download size={14} /> {tr('personal.exportPDF')}</button>
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           icon={<DollarSign />}
-          label="Revenue"
+          label={tr('common.revenue')}
           value={formatCurrency(totalRevenue, currency)}
         />
         <StatCard
           icon={<TrendingDown />}
-          label="Expenses"
+          label={tr('common.expenses')}
           value={formatCurrency(totalExpensesAmt, currency)}
         />
         <StatCard
           icon={<TrendingUp />}
-          label="Profit"
+          label={tr('common.profit')}
           value={formatCurrency(netProfit, currency)}
         />
         <StatCard
           icon={<BarChart2 />}
-          label="Margin"
+          label={tr('personal.margin')}
           value={`${profitMargin}%`}
         />
       </div>
@@ -193,9 +192,7 @@ export default function OverviewSection({
 
       {/* Companies */}
       <div className="border rounded-xl p-4">
-        <h2 className="font-semibold mb-3">
-          Companies
-        </h2>
+        <h2 className="font-semibold mb-3">{tr('personal.companies')}</h2>
 
         {companies.map((c) => {
           const rev = allInvoices

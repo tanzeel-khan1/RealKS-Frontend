@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import DeleteConfirmDialog from '@/components/ui/DeleteConfirmDialog';
 import NoCompanyBanner from '@/components/ui/NoCompanyBanner';
@@ -16,7 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 import { toast } from 'sonner';
 import { formatCurrency, getCurrencySymbol, CURRENCIES } from '@/lib/currency';
 
@@ -26,12 +28,13 @@ const statusStyles = {
   draft: 'bg-muted text-muted-foreground',
   sent: 'bg-chart-2/10 text-chart-2',
   viewed: 'bg-chart-3/10 text-chart-3',
-  paid: 'bg-primary/10 text-primary',
-  overdue: 'bg-destructive/10 text-destructive',
+  paid: 'status-success',
+  overdue: 'status-danger',
   archived: 'bg-muted text-muted-foreground',
 };
 
 export default function Invoices() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies } = useOutletContext();
   const companyId = activeCompany?.id;
   const currency = activeCompany?.currency || 'USD';
@@ -67,7 +70,7 @@ export default function Invoices() {
     onSuccess: (inv) => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       logActivity(`Invoice created: ${inv.title}`, `Amount: ${formatCurrency(inv.total_amount || inv.amount, inv.currency || currency)}`);
-      toast.success(`Invoice "${inv.title}" created`);
+      toast.success(tr('notices.invoiceCreated', { title: inv.title }));
       closeDialog();
     },
   });
@@ -77,7 +80,7 @@ export default function Invoices() {
     onSuccess: (inv) => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       logActivity(`Invoice updated: ${inv.title}`, `Status: ${inv.status}`);
-      toast.success(`Invoice updated`);
+      toast.success(tr('notices.invoiceUpdated'));
       closeDialog();
     },
   });
@@ -86,7 +89,7 @@ export default function Invoices() {
     mutationFn: (id) => api.entities.Invoice.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
-      toast.success('Invoice deleted');
+      toast.success(tr('invoices.invoiceDeleted'));
     },
   });
 
@@ -131,13 +134,13 @@ export default function Invoices() {
           notes: inv.notes || '',
         },
       });
-      toast.success(`Email successfully sent to ${emailTo}!`);
+      toast.success(tr('notices.emailSent', { email: emailTo }));
       // Also mark invoice as 'sent' if it was draft
       if (inv.status === 'draft') {
         updateMutation.mutate({ id: inv.id, data: { status: 'sent' } });
       }
     } catch (err) {
-      toast.error('The email could not be sent. Please try again.');
+      toast.error(tr('invoices.theEmailCouldNotBeSentPlease'));
     }
     setSendingEmail(false);
     setEmailDialog(false);
@@ -146,32 +149,32 @@ export default function Invoices() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
-          <p className="text-sm text-muted-foreground mt-1">{invoices.length} total invoices</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('invoices.invoices')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{invoices.length} {tr('invoices.totalInvoices')}</p>
         </div>
-        <Button onClick={() => setDialogOpen(true)} disabled={!companyId} className="gap-2"><Plus className="w-4 h-4" /> Create Invoice</Button>
+        <Button onClick={() => setDialogOpen(true)} disabled={!companyId} className="gap-2"><Plus className="w-4 h-4" /> {tr('invoices.createInvoice')}</Button>
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          {STATUSES.map(s => <TabsTrigger key={s} value={s} className="capitalize">{s}</TabsTrigger>)}
+        <TabsList className="h-auto max-w-full flex-wrap gap-1">
+          <TabsTrigger value="all">{tr('common.all')}</TabsTrigger>
+          {STATUSES.map(s => <TabsTrigger key={s} value={s} className="capitalize">{optionLabel(tr, s)}</TabsTrigger>)}
         </TabsList>
       </Tabs>
 
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="table-scroll bg-card border border-border rounded-2xl">
         {invoicesLoading ? <TableSkeleton rows={5} cols={5} /> : (<>
-        <table className="w-full">
+        <table className="invoice-table w-full tabular-nums">
           <thead>
             <tr className="border-b border-border bg-muted/50">
-              <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Invoice</th>
-              <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Recipient</th>
-              <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Amount</th>
-              <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Due Date</th>
-              <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Status</th>
-              <th className="text-right text-xs font-semibold text-muted-foreground px-5 py-3"></th>
+              <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('invoices.invoice')}</th>
+              <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('invoices.recipient')}</th>
+              <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.amount')}</th>
+              <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('invoices.dueDate')}</th>
+              <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.status')}</th>
+              <th className="text-end text-xs font-semibold text-muted-foreground px-5 py-3"></th>
             </tr>
           </thead>
           <tbody>
@@ -179,26 +182,26 @@ export default function Invoices() {
               {filtered.map((inv, i) => (
                 <motion.tr key={inv.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }}
                   className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                  <td className="px-5 py-3.5">
-                    <p className="text-sm font-medium">{inv.title}</p>
+                  <td className="px-5 py-4">
+                    <p className="text-sm font-semibold tracking-tight">{inv.title}</p>
                     <p className="text-xs text-muted-foreground">{inv.invoice_number}</p>
                   </td>
-                  <td className="px-5 py-3.5 text-sm">{inv.recipient_name || '—'}</td>
-                  <td className="px-5 py-3.5 text-sm font-semibold">{formatCurrency(inv.total_amount || inv.amount || 0, inv.currency || currency)}</td>
-                  <td className="px-5 py-3.5 text-sm text-muted-foreground">{inv.due_date ? format(new Date(inv.due_date), 'MMM d, yyyy') : '—'}</td>
-                  <td className="px-5 py-3.5">
-                    <Badge className={`text-xs capitalize ${statusStyles[inv.status] || ''}`}>{inv.status}</Badge>
+                  <td className="px-5 py-4 text-sm">{inv.recipient_name || '—'}</td>
+                  <td className="px-5 py-4 text-sm font-semibold">{formatCurrency(inv.total_amount || inv.amount || 0, inv.currency || currency)}</td>
+                  <td className="px-5 py-4 text-sm text-muted-foreground">{inv.due_date ? format(new Date(inv.due_date), 'MMM d, yyyy') : '—'}</td>
+                  <td className="px-5 py-4">
+                    <Badge className={`text-xs capitalize ${statusStyles[inv.status] || ''}`}>{optionLabel(tr, inv.status)}</Badge>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
+                  <td className="px-5 py-4 text-end">
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button></DropdownMenuTrigger>
+                      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label={tr('invoices.invoiceActions')}><MoreVertical className="w-4 h-4" /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(inv)}><Pencil className="w-4 h-4 mr-2" />Edit</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEmailDialog(inv)}><Mail className="w-4 h-4 mr-2" />Send via Email</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'sent' } })}><Send className="w-4 h-4 mr-2" />Mark Sent</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'paid' } })}><Eye className="w-4 h-4 mr-2" />Mark Paid</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'archived' } })}><Archive className="w-4 h-4 mr-2" />Archive</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => setDeleteTarget(inv)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(inv)}><Pencil className="w-4 h-4 me-2" />{tr('common.edit')}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEmailDialog(inv)}><Mail className="w-4 h-4 me-2" />{tr('invoices.sendViaEmail')}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'sent' } })}><Send className="w-4 h-4 me-2" />{tr('invoices.markSent')}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'paid' } })}><Eye className="w-4 h-4 me-2" />{tr('invoices.markPaid')}</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateMutation.mutate({ id: inv.id, data: { status: 'archived' } })}><Archive className="w-4 h-4 me-2" />{tr('invoices.archive')}</DropdownMenuItem>
+                        <DropdownMenuItem className="text-chart-5" onClick={() => setDeleteTarget(inv)}><Trash2 className="w-4 h-4 me-2" />{tr('common.delete')}</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>
@@ -207,7 +210,7 @@ export default function Invoices() {
             </AnimatePresence>
           </tbody>
         </table>
-        {filtered.length === 0 && <div className="text-center py-12 text-muted-foreground text-sm">No invoices found.</div>}
+        {filtered.length === 0 && <div className="text-center py-12 text-muted-foreground text-sm">{tr('invoices.noInvoicesFound')}</div>}
         </>)}
       </div>
 
@@ -221,51 +224,51 @@ export default function Invoices() {
 
       {/* Send Email Dialog */}
       <Dialog open={emailDialog} onOpenChange={setEmailDialog}>
-        <DialogContent className="max-w-xl overflow-hidden rounded-2xl border-0 p-0 shadow-2xl">
-          <div className="bg-[#0d1530] px-6 py-6 text-white sm:px-7">
+        <DialogContent className="max-w-xl overflow-y-auto rounded-2xl border-0 p-0 shadow-2xl">
+          <div className="bg-hero p-6 text-white sm:p-8">
             <DialogHeader>
-              <div className="flex items-start gap-3 pr-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-300 text-slate-950"><Mail className="h-5 w-5" /></div>
-                <div><DialogTitle className="text-xl text-white">Send invoice</DialogTitle><p className="mt-1 text-sm text-slate-300">Deliver a clean invoice summary to your client.</p></div>
+              <div className="flex items-start gap-3 pe-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold text-slate-950"><Mail className="h-5 w-5" /></div>
+                <div><DialogTitle className="text-xl text-white">{tr('invoices.sendInvoice')}</DialogTitle><p className="mt-1 text-sm text-slate-300">{tr('invoices.deliverACleanInvoiceSummaryToYour')}</p></div>
               </div>
             </DialogHeader>
           </div>
           <div className="space-y-5 bg-muted/30 p-6 sm:p-7">
             <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-              <div className="flex items-start justify-between gap-4 border-b border-border pb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Invoice preview</p><p className="mt-2 text-lg font-semibold">{emailTarget?.title}</p><p className="mt-1 text-xs text-muted-foreground">{emailTarget?.invoice_number || 'Invoice'}</p></div><div className="text-right"><p className="text-2xl font-bold tracking-tight">{formatCurrency(Number(emailTarget?.total_amount || emailTarget?.amount || 0), emailTarget?.currency || currency)}</p><Badge className="mt-2 capitalize">{emailTarget?.status || 'draft'}</Badge></div></div>
-              <div className="grid grid-cols-2 gap-4 pt-4 text-sm"><div><p className="text-xs text-muted-foreground">Recipient</p><p className="mt-1 font-medium">{emailTarget?.recipient_name || 'Client'}</p></div><div className="text-right"><p className="text-xs text-muted-foreground">Due date</p><p className="mt-1 font-medium">{emailTarget?.due_date ? format(new Date(emailTarget.due_date), 'MMM d, yyyy') : 'Not set'}</p></div></div>
+              <div className="flex items-start justify-between gap-4 border-b border-border pb-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{tr('invoices.invoicePreview')}</p><p className="mt-2 text-lg font-semibold">{emailTarget?.title}</p><p className="mt-1 text-xs text-muted-foreground">{emailTarget?.invoice_number || tr('invoices.invoice')}</p></div><div className="text-end"><p className="text-2xl sm:text-3xl font-bold tracking-tight">{formatCurrency(Number(emailTarget?.total_amount || emailTarget?.amount || 0), emailTarget?.currency || currency)}</p><Badge className="mt-2 capitalize">{optionLabel(tr, emailTarget?.status || 'draft')}</Badge></div></div>
+              <div className="grid grid-cols-2 gap-4 pt-4 text-sm"><div><p className="text-xs text-muted-foreground">{tr('invoices.recipient')}</p><p className="mt-1 font-medium">{emailTarget?.recipient_name || tr('invoices.client')}</p></div><div className="text-end"><p className="text-xs text-muted-foreground">{tr('invoices.dueDateLabel')}</p><p className="mt-1 font-medium">{emailTarget?.due_date ? format(new Date(emailTarget.due_date), 'MMM d, yyyy') : tr('invoices.notSet')}</p></div></div>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="space-y-2"><Label htmlFor="invoice-email" className="text-xs font-semibold">Recipient email</Label><Input id="invoice-email" value={emailTo} onChange={e => setEmailTo(e.target.value)} placeholder="recipient@example.com" type="email" className="h-11 bg-background" /><p className="text-xs text-muted-foreground">The recipient will receive the invoice details and due date.</p></div></div>
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="space-y-2"><Label htmlFor="invoice-email" className="text-xs font-semibold">{tr('invoices.recipientEmail')}</Label><Input id="invoice-email" value={emailTo} onChange={e => setEmailTo(e.target.value)} placeholder="recipient@example.com" type="email" className="h-11 bg-background" /><p className="text-xs text-muted-foreground">{tr('invoices.theRecipientWillReceiveTheInvoiceDetails')}</p></div></div>
           </div>
-          <DialogFooter className="border-t border-border bg-card px-6 py-4 sm:px-7"><Button variant="outline" onClick={() => setEmailDialog(false)}>Cancel</Button><Button onClick={sendInvoiceEmail} disabled={!emailTo.trim() || sendingEmail} className="gap-2 bg-[#0d1530] text-white hover:bg-[#17234f]"><Mail className="h-4 w-4" />{sendingEmail ? 'Sending...' : 'Send invoice'}</Button></DialogFooter>
+          <DialogFooter className="border-t border-border bg-card px-6 py-4 sm:px-7"><Button variant="outline" onClick={() => setEmailDialog(false)}>{tr('common.cancel')}</Button><Button onClick={sendInvoiceEmail} disabled={!emailTo.trim() || sendingEmail} className="gap-2 bg-primary text-primary-foreground hover:bg-primary-hover"><Mail className="h-4 w-4" />{sendingEmail ? tr('common.sending') : tr('invoices.sendInvoice')}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={dialogOpen} onOpenChange={closeDialog}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{editing ? 'Edit Invoice' : 'Create Invoice'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editing ? tr('invoices.editInvoice') : tr('invoices.createInvoice')}</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Invoice title" /></div>
+            <div><Label>{tr('common.title')}</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={tr('invoices.invoiceTitle')} /></div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label>Recipient Name</Label><Input value={form.recipient_name} onChange={e => setForm({ ...form, recipient_name: e.target.value })} /></div>
-              <div><Label>Recipient Email</Label><Input value={form.recipient_email} onChange={e => setForm({ ...form, recipient_email: e.target.value })} /></div>
+              <div><Label>{tr('invoices.recipientName')}</Label><Input value={form.recipient_name} onChange={e => setForm({ ...form, recipient_name: e.target.value })} /></div>
+              <div><Label>{tr('invoices.recipientEmailLabel')}</Label><Input dir="ltr" value={form.recipient_email} onChange={e => setForm({ ...form, recipient_email: e.target.value })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label>Amount ({getCurrencySymbol(form.currency || currency).trim()})</Label><Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: Number(e.target.value) })} /></div>
-              <div><Label>Tax ({getCurrencySymbol(form.currency || currency).trim()})</Label><Input type="number" value={form.tax_amount} onChange={e => setForm({ ...form, tax_amount: Number(e.target.value) })} /></div>
+              <div><Label>{tr('invoices.amount')}{getCurrencySymbol(form.currency || currency).trim()})</Label><Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: Number(e.target.value) })} /></div>
+              <div><Label>{tr('invoices.tax')}{getCurrencySymbol(form.currency || currency).trim()})</Label><Input type="number" value={form.tax_amount} onChange={e => setForm({ ...form, tax_amount: Number(e.target.value) })} /></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label>Currency</Label>
+              <div><Label>{tr('common.currency')}</Label>
                 <Select value={form.currency} onValueChange={v => setForm({ ...form, currency: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{CURRENCIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Due Date</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>
+              <div><Label>{tr('invoices.dueDate')}</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>
             </div>
-            <div><Label>Notes</Label><Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} rows={2} /></div>
+            <div><Label>{tr('common.notes')}</Label><Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} rows={2} /></div>
           </div>
-          <DialogFooter><Button onClick={handleSubmit}>{editing ? 'Update' : 'Create'} Invoice</Button></DialogFooter>
+          <DialogFooter><Button onClick={handleSubmit}>{editing ? tr('common.update') : tr('common.create')} {tr('invoices.invoice')}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

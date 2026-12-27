@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/api/apiClient';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-const COLORS = ['hsl(223, 78%, 42%)', 'hsl(217, 91%, 60%)', 'hsl(47, 96%, 53%)', 'hsl(271, 91%, 65%)', 'hsl(349, 89%, 60%)'];
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
 
 export default function InvestorBreakdown({ companyId }) {
+  const { t: tr } = useTranslation();
   const { data: investors = [] } = useQuery({
     queryKey: ['investors', companyId],
     queryFn: () => companyId
@@ -24,7 +26,7 @@ export default function InvestorBreakdown({ companyId }) {
 
   return (
     <div className="bg-card border border-border rounded-xl p-5">
-      <h3 className="font-semibold text-sm mb-4">Ownership Split</h3>
+      <h3 className="font-semibold text-sm mb-4">{tr('metrics.ownershipSplit')}</h3>
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>

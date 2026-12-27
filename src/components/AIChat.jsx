@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/apiClient";
 import {
@@ -36,25 +38,26 @@ const featureChips = [
   { label: "Research", icon: Globe },
 ];
 
-const defaultHistory = {
-  Today: [
-    "What's something you've learned lately?",
-    "Best travel experience",
-    "Favorite book",
+const getDefaultHistory = tr => ({
+  [tr('common.today')]: [
+    tr('assistant.history0'),
+    tr('assistant.history1'),
+    tr('assistant.history2'),
   ],
-  Yesterday: ["If you could teleport anywhere..."],
-  "7 Days Ago": ["How do I stay productive every day?"],
-};
+  [tr('common.yesterday')]: [tr('assistant.history3')],
+  [tr('common.sevenDaysAgo')]: [tr('assistant.history4')],
+});
 
-const getGreeting = () => {
+const getGreeting = (tr) => {
   const hour = new Date().getHours();
 
-  if (hour < 12) return "Good Morning";
-  if (hour < 17) return "Good Afternoon";
-  return "Good Evening";
+  if (hour < 12) return tr('assistant.morning');
+  if (hour < 17) return tr('assistant.afternoon');
+  return tr('assistant.evening');
 };
 
 const AIChat = () => {
+  const { t: tr } = useTranslation();
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -72,7 +75,7 @@ const AIChat = () => {
     const cleanMessage = (customMessage || message).trim();
 
     if (!cleanMessage) {
-      setError("Please enter a message");
+      setError(tr('assistant.enter'));
       return;
     }
 
@@ -98,10 +101,10 @@ const AIChat = () => {
           },
         ]);
       } else {
-        setError(data.message || "AI failed to reply");
+        setError(data.message || tr('assistant.failed'));
       }
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || tr('assistant.error'));
     } finally {
       setLoading(false);
     }
@@ -129,6 +132,7 @@ const AIChat = () => {
   };
 
   const sidebarHistory = useMemo(() => {
+    const defaultHistory = getDefaultHistory(tr);
     if (!search.trim()) return defaultHistory;
 
     const filtered = {};
@@ -144,7 +148,7 @@ const AIChat = () => {
     });
 
     return filtered;
-  }, [search]);
+  }, [search, tr]);
 
   return (
     <div className="min-h-screen p-2 sm:p-4">
@@ -156,7 +160,7 @@ const AIChat = () => {
             hidden md:flex
             w-[300px] lg:w-[320px]
             flex-col
-            border-r
+            border-e
             shrink-0
           "
         >
@@ -171,16 +175,16 @@ const AIChat = () => {
                 type="text"
                 value={search}
                 onChange={(e)=>setSearch(e.target.value)}
-                placeholder="Search chats..."
+                placeholder={tr('assistant.searchChats')}
                 className="
-                  ml-3
+                  ms-3
                   w-full
                   bg-transparent
                   text-sm
                   lg:text-[16px]
-                  text-[#333]
+                  text-foreground
                   outline-none
-                  placeholder:text-[#8a8a8a]
+                  placeholder:text-muted-foreground
                 "
               />
 
@@ -228,11 +232,11 @@ const AIChat = () => {
                       lg:px-4
                       py-2.5
                       lg:py-3
-                      text-left
+                      text-start
                       text-sm
                       lg:text-[16px]
                       transition
-                      hover:bg-white
+                      hover:bg-card
                     "
                   >
 
@@ -263,10 +267,10 @@ const AIChat = () => {
 
 
               {[
-                {label:"Explore",icon:Compass},
-                {label:"Library",icon:Library},
-                {label:"History",icon:History},
-                {label:"Upgrade",icon:Sparkles},
+                {label:tr('assistant.explore'),icon:Compass},
+                {label:tr('assistant.library'),icon:Library},
+                {label:tr('assistant.history'),icon:History},
+                {label:tr('assistant.upgrade'),icon:Sparkles},
               ].map(({label,icon:Icon})=>(
 
                 <button
@@ -281,7 +285,7 @@ const AIChat = () => {
                     lg:px-4
                     py-2.5
                     lg:py-3
-                    text-left
+                    text-start
                     text-sm
                     lg:text-[16px]
                     transition
@@ -320,22 +324,17 @@ const AIChat = () => {
                 justify-center
                 gap-2
                 rounded-xl
-                bg-black
-                text-white
+                bg-primary text-primary-foreground
                 text-sm
                 lg:text-[18px]
                 font-medium
                 transition
-                hover:bg-[#1f1f1f]
+                hover:bg-primary-hover
               "
 
             >
 
-              <Plus className="h-5 w-5"/>
-
-              New Chat
-
-            </button>
+              <Plus className="h-5 w-5"/>{tr('assistant.newChat')}</button>
 
 
           </div>
@@ -386,9 +385,9 @@ const AIChat = () => {
         md:w-36
         rounded-full
         bg-gradient-to-br
-        from-[#ceb3fb]
-        via-[#efcfd7]
-        to-[#f4b079]
+        from-primary
+        via-muted
+        to-gold
         opacity-80
       "
     >
@@ -401,9 +400,9 @@ const AIChat = () => {
           sm:inset-5
           rounded-full
           bg-gradient-to-br
-          from-[#f4e9ff]
-          via-[#f4d6d0]
-          to-[#f5b37d]
+          from-primary
+          via-muted
+          to-gold
           opacity-70
           blur-md
         "
@@ -415,7 +414,7 @@ const AIChat = () => {
           absolute
           inset-[30%]
           rounded-full
-          bg-[radial-gradient(circle,_rgba(189,108,168,0.35)_0%,_rgba(244,169,111,0.4)_45%,_transparent_75%)]
+          bg-gold/20
         "
       />
 
@@ -433,7 +432,7 @@ const AIChat = () => {
         leading-tight
       "
     >
-      {getGreeting()}
+      {getGreeting(tr)}
     </h1>
 
 
@@ -447,21 +446,13 @@ const AIChat = () => {
         font-medium
         leading-tight
       "
-    >
-
-      How Can I{" "}
+    >{tr('assistant.howCanI')}{" "}
 
       <span
         className="
-          bg-gradient-to-r
-          from-[#ba7af7]
-          to-[#99a9ff]
-          bg-clip-text
-          text-transparent
+          text-primary
         "
-      >
-        Assist You Today?
-      </span>
+      >{tr('assistant.assistYouToday')}</span>
 
     </h2>
 
@@ -496,18 +487,12 @@ const AIChat = () => {
             text-xs
             sm:text-sm
           "
-        >
-
-          Use our faster AI on Pro Plan
-
-          <span className="mx-2">
+        >{tr('assistant.useOurFasterAIOnProPlan')}<span className="mx-2">
             •
           </span>
 
 
-          <button className="font-medium">
-            Upgrade
-          </button>
+          <button className="font-medium">{tr('assistant.upgrade')}</button>
 
 
         </div>
@@ -566,7 +551,7 @@ const AIChat = () => {
 
             onKeyDown={handleKeyDown}
 
-            placeholder="Ask me anything..."
+            placeholder={tr('assistant.askMeAnything')}
 
             disabled={loading}
 
@@ -580,7 +565,7 @@ const AIChat = () => {
               text-[16px]
               sm:text-[18px]
               outline-none
-              placeholder:text-[#8f8f8f]
+              placeholder:text-muted-foreground
             "
 
           />
@@ -616,7 +601,7 @@ const AIChat = () => {
                   justify-center
                   rounded-full
                   transition
-                  hover:bg-[#f4f4f4]
+                  hover:bg-muted
                 "
 
               >
@@ -641,11 +626,11 @@ const AIChat = () => {
                   gap-2
                   rounded-full
                   border
-                  border-[#d8d8d8]
-                  bg-[#fbfbfb]
+                  border-border
+                  bg-muted
                   px-4
                   text-[15px]
-                  text-[#2d2d2d]
+                  text-foreground
                 "
 
               >
@@ -654,7 +639,7 @@ const AIChat = () => {
 
                 Claude 3.5 sonnet
 
-                <ChevronDown className="h-4 w-4 text-[#8a8a8a]"/>
+                <ChevronDown className="h-4 w-4 text-muted-foreground"/>
 
               </button>
 
@@ -679,8 +664,8 @@ const AIChat = () => {
                   justify-center
                   rounded-full
                   border
-                  border-[#dbdbdb]
-                  bg-[#fafafa]
+                  border-border
+                  bg-muted
                 "
 
               >
@@ -705,10 +690,10 @@ const AIChat = () => {
                   items-center
                   justify-center
                   rounded-full
-                  bg-[#7f7f7f]
+                  bg-hero
                   text-white
                   transition
-                  hover:bg-[#666]
+                  hover:bg-hero
                   disabled:opacity-60
                 "
 
@@ -752,7 +737,7 @@ const AIChat = () => {
 
             key={label}
 
-            onClick={()=>setMessage(label)}
+            onClick={()=>setMessage(optionLabel(tr, label))}
 
             className="
               flex
@@ -760,21 +745,21 @@ const AIChat = () => {
               gap-2
               rounded-full
               border
-              border-[#d7d7d7]
-              bg-[#f8f8f8]
+              border-border
+              bg-muted
               px-3
               sm:px-4
               py-2
               text-sm
               sm:text-[16px]
-              text-[#2c2c2c]
+              text-foreground
             "
 
           >
 
             <Icon className="h-4 w-4"/>
 
-            {label}
+            {optionLabel(tr, label)}
 
           </button>
 
@@ -854,8 +839,7 @@ const AIChat = () => {
                 items-center
                 justify-center
                 rounded-full
-                bg-black
-                text-white
+                bg-primary text-primary-foreground
               "
             >
 
@@ -897,11 +881,11 @@ const AIChat = () => {
 
                 ?
 
-                "rounded-tr-md bg-black text-white"
+                "rounded-se-md bg-primary text-primary-foreground"
 
                 :
 
-                "rounded-tl-md border border-[#dedede] text-[#222]"
+                "rounded-ss-md border border-border text-foreground"
 
               }
 
@@ -931,19 +915,19 @@ const AIChat = () => {
 
                 className="
                   absolute
-                  -right-2
+                  -end-2
                   -top-2
 
                   hidden
                   rounded-full
                   border
-                  border-[#dcdcdc]
+                  border-border
 
                   bg-white
 
                   p-1.5
 
-                  text-[#666]
+                  text-muted-foreground
 
                   shadow-sm
 
@@ -986,9 +970,9 @@ const AIChat = () => {
 
                 rounded-full
 
-                bg-[#e7e7e7]
+                bg-muted
 
-                text-[#444]
+                text-foreground
               "
 
             >
@@ -1037,9 +1021,7 @@ const AIChat = () => {
 
             rounded-full
 
-            bg-black
-
-            text-white
+            bg-primary text-primary-foreground
           "
         >
 
@@ -1053,10 +1035,10 @@ const AIChat = () => {
         <div
           className="
             rounded-[20px]
-            rounded-tl-md
+            rounded-ss-md
 
             border
-            border-[#dedede]
+            border-border
 
             px-3
             sm:px-4
@@ -1066,7 +1048,7 @@ const AIChat = () => {
             text-sm
             sm:text-[15px]
 
-            text-[#555]
+            text-muted-foreground
 
             shadow-sm
           "
@@ -1074,11 +1056,7 @@ const AIChat = () => {
 
           <div className="flex items-center gap-2">
 
-            <Loader2 className="h-4 w-4 animate-spin"/>
-
-            AI is thinking...
-
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin"/>{tr('assistant.aIIsThinking')}</div>
 
 
         </div>
@@ -1102,7 +1080,7 @@ const AIChat = () => {
 
               <div className="
   border-t
-  border-[#dfdfdf]
+  border-border
 
   px-3
   py-4
@@ -1118,7 +1096,7 @@ const AIChat = () => {
 <div
 className="
 rounded-[22px]
-bg-[#d6d6d6]
+bg-muted
 
 p-2
 sm:p-3
@@ -1133,12 +1111,8 @@ px-2
 pb-3
 text-xs
 sm:text-sm
-text-[#444]
-">
-
-Continue your conversation
-
-</div>
+text-foreground
+">{tr('assistant.continueYourConversation')}</div>
 
 
 
@@ -1146,7 +1120,7 @@ Continue your conversation
 className="
 rounded-[22px]
 border
-border-[#dddddd]
+border-border
 
 p-3
 sm:p-4
@@ -1162,7 +1136,7 @@ onChange={(e)=>setMessage(e.target.value)}
 
 onKeyDown={handleKeyDown}
 
-placeholder="Ask me anything..."
+placeholder={tr('assistant.askMeAnything')}
 
 disabled={loading}
 
@@ -1178,7 +1152,7 @@ text-[16px]
 
 outline-none
 
-placeholder:text-[#8f8f8f]
+placeholder:text-muted-foreground
 "
 
 />
@@ -1215,7 +1189,7 @@ rounded-full
 
 transition
 
-hover:bg-[#f4f4f4]
+hover:bg-muted
 "
 >
 
@@ -1241,9 +1215,9 @@ rounded-full
 
 border
 
-border-[#d8d8d8]
+border-border
 
-bg-[#fbfbfb]
+bg-muted
 
 px-4
 
@@ -1285,9 +1259,9 @@ rounded-full
 
 border
 
-border-[#dbdbdb]
+border-border
 
-bg-[#fafafa]
+bg-muted
 "
 >
 
@@ -1314,7 +1288,7 @@ justify-center
 
 rounded-full
 
-bg-[#7f7f7f]
+bg-hero
 
 text-white
 

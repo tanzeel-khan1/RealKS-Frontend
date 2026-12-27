@@ -1,3 +1,6 @@
+import { displayLocale } from '@/i18n/dates';
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/apiClient";
@@ -43,6 +46,7 @@ const PRIORITY = ["Low", "Medium", "High"];
 const STATUS = ["Active", "Paused", "Completed"];
 
 export default function Goals({ currentUser }) {
+  const { t: tr } = useTranslation();
   const queryClient = useQueryClient();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [open, setOpen] = useState(false);
@@ -72,7 +76,7 @@ export default function Goals({ currentUser }) {
     mutationFn: (data) => api.entities.Goal.create({ ...data, user_email: currentUser?.email }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
-      toast.success("Goal created");
+      toast.success(tr('goals.goalCreated'));
       setOpen(false);
       resetForm();
     },
@@ -83,7 +87,7 @@ export default function Goals({ currentUser }) {
     mutationFn: (id) => api.entities.Goal.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
-      toast.success("Goal deleted");
+      toast.success(tr('goals.goalDeleted'));
     },
   });
 
@@ -91,7 +95,7 @@ export default function Goals({ currentUser }) {
     mutationFn: ({ id, data }) => api.entities.Goal.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["goals"] });
-      toast.success("Goal updated");
+      toast.success(tr('goals.goalUpdated'));
       setOpen(false);
       setEditingGoal(null);
       resetForm();
@@ -114,7 +118,7 @@ export default function Goals({ currentUser }) {
 
   const handleSubmit = () => {
     if (!form.title || !form.targetAmount || !form.targetDate) {
-      toast.error("Required fields missing");
+      toast.error(tr('goals.requiredFieldsMissing'));
       return;
     }
 
@@ -132,20 +136,18 @@ export default function Goals({ currentUser }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Goals</h1>
+        <h1 className="text-2xl font-bold">{tr('goals.goals')}</h1>
 
         <Button onClick={() => setOpen(true)} className="gap-2">
-          <Plus className="w-4 h-4" />
-          Add Goal
-        </Button>
+          <Plus className="w-4 h-4" />{tr('goals.addGoal')}</Button>
       </div>
 
       {/* List */}
       <div className="border rounded-xl p-4">
         {isLoading ? (
-          <p>Loading...</p>
+          <p>{tr('common.loading')}</p>
         ) : goals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No goals found</p>
+          <p className="text-sm text-muted-foreground">{tr('goals.noGoalsFound')}</p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {goals.map((g) => {
@@ -157,13 +159,13 @@ export default function Goals({ currentUser }) {
               return (
                 <div
                   key={g.id}
-                  className="rounded-xl border bg-card p-5 shadow-sm hover:shadow-md transition"
+                  className="rounded-2xl border bg-card p-6 shadow-sm hover:shadow-md transition"
                 >
                   <div className="flex justify-between">
                     <div>
                       <h3 className="font-semibold text-lg">{g.title}</h3>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {g.description || "No description"}
+                        {g.description || tr('goals.noDescription')}
                       </p>
                     </div>
 
@@ -203,9 +205,9 @@ export default function Goals({ currentUser }) {
                   </div>
 
                   <div className="flex gap-2 mt-4 flex-wrap">
-                    <Badge>{g.category}</Badge>
-                    <Badge variant="secondary">{g.priority}</Badge>
-                    <Badge variant="outline">{g.status}</Badge>
+                    <Badge>{optionLabel(tr, g.category)}</Badge>
+                    <Badge variant="secondary">{optionLabel(tr, g.priority)}</Badge>
+                    <Badge variant="outline">{optionLabel(tr, g.status)}</Badge>
                   </div>
 
                   <div className="mt-5">
@@ -222,8 +224,7 @@ export default function Goals({ currentUser }) {
                     </div>
                   </div>
 
-                  <div className="text-xs text-muted-foreground mt-4">
-                    Target Date: {new Date(g.targetDate).toLocaleDateString()}
+                  <div className="text-xs text-muted-foreground mt-4">{tr('goals.targetDate')} {new Date(g.targetDate).toLocaleDateString(displayLocale())}
                   </div>
                 </div>
               );
@@ -248,14 +249,14 @@ export default function Goals({ currentUser }) {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editingGoal ? "Edit Goal" : "Create Goal"}
+              {editingGoal ? tr('goals.editGoal') : tr('goals.createGoal')}
             </DialogTitle>
             {/* <DialogTitle>Create Goal</DialogTitle> */}
           </DialogHeader>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Title *</Label>
+              <Label>{tr('common.titleLabel')}</Label>
               <Input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -263,7 +264,7 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Description</Label>
+              <Label>{tr('common.description')}</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) =>
@@ -273,7 +274,7 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div>
-              <Label>Target Amount *</Label>
+              <Label>{tr('goals.targetAmount')}</Label>
               <Input
                 type="number"
                 value={form.targetAmount}
@@ -284,7 +285,7 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div>
-              <Label>Current Amount</Label>
+              <Label>{tr('goals.currentAmount')}</Label>
               <Input
                 type="number"
                 value={form.currentAmount}
@@ -295,7 +296,7 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div>
-              <Label>Currency</Label>
+              <Label>{tr('common.currency')}</Label>
               <Input
                 value={form.currency}
                 onChange={(e) => setForm({ ...form, currency: e.target.value })}
@@ -303,7 +304,7 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div>
-              <Label>Target Date *</Label>
+              <Label>{tr('goals.targetDateLabel')}</Label>
               <Input
                 type="date"
                 value={form.targetDate}
@@ -314,40 +315,40 @@ export default function Goals({ currentUser }) {
             </div>
 
             <div>
-              <Label>Priority</Label>
+              <Label>{tr('common.priority')}</Label>
               <select
                 className="w-full border rounded p-2"
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
               >
                 {PRIORITY.map((p) => (
-                  <option key={p}>{p}</option>
+                  <option key={p} value={p}>{optionLabel(tr, p)}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <Label>Status</Label>
+              <Label>{tr('common.status')}</Label>
               <select
                 className="w-full border rounded p-2"
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
               >
                 {STATUS.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>{optionLabel(tr, s)}</option>
                 ))}
               </select>
             </div>
 
             <div className="col-span-2">
-              <Label>Category</Label>
+              <Label>{tr('common.category')}</Label>
               <select
                 className="w-full border rounded p-2"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               >
                 {CATEGORIES.map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c} value={c}>{optionLabel(tr, c)}</option>
                 ))}
               </select>
             </div>
@@ -363,7 +364,7 @@ export default function Goals({ currentUser }) {
                 <Loader2 className="w-4 h-4 animate-spin" />
               )}
 
-              {editingGoal ? "Update Goal" : "Create Goal"}
+              {editingGoal ? tr('goals.updateGoal') : tr('goals.createGoal')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,9 +18,9 @@ import { toast } from 'sonner';
 const CATEGORIES = ['work', 'social', 'finance', 'email', 'shopping', 'other'];
 
 const CATEGORY_COLORS = {
-  work: 'bg-blue-100 text-blue-700',
+  work: 'bg-muted text-primary',
   social: 'bg-pink-100 text-pink-700',
-  finance: 'bg-navy-100 text-navy-700',
+  finance: 'bg-muted text-primary',
   email: 'bg-yellow-100 text-yellow-700',
   shopping: 'bg-orange-100 text-orange-700',
   other: 'bg-gray-100 text-gray-600',
@@ -37,7 +39,7 @@ function getStrength(pwd) {
 
 function StrengthBar({ password }) {
   const s = getStrength(password);
-  const color = s <= 1 ? 'bg-red-500' : s <= 3 ? 'bg-yellow-500' : 'bg-navy-500';
+  const color = s <= 1 ? 'bg-red-500' : s <= 3 ? 'bg-yellow-500' : 'bg-primary';
   const label = s <= 1 ? 'Weak' : s <= 3 ? 'Fair' : 'Strong';
   return (
     <div className="space-y-1">
@@ -46,7 +48,7 @@ function StrengthBar({ password }) {
           <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i <= s ? color : 'bg-muted'}`} />
         ))}
       </div>
-      <p className={`text-xs ${s <= 1 ? 'text-red-500' : s <= 3 ? 'text-yellow-600' : 'text-navy-600'}`}>{label}</p>
+      <p className={`text-xs ${s <= 1 ? 'text-red-500' : s <= 3 ? 'text-yellow-600' : 'text-primary'}`}>{label}</p>
     </div>
   );
 }
@@ -67,6 +69,7 @@ function getSiteIcon(url, name) {
 }
 
 export default function Passwords() {
+  const { t: tr } = useTranslation();
   const { activeCompany } = useOutletContext();
   const companyId = activeCompany?.id;
   const queryClient = useQueryClient();
@@ -88,17 +91,17 @@ export default function Passwords() {
 
   const createMutation = useMutation({
     mutationFn: (data) => api.entities.Password.create({ ...data, company_id: companyId }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success('Password saved'); closeDialog(); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success(tr('passwords.passwordSaved')); closeDialog(); },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => api.entities.Password.update(id, data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success('Password updated'); closeDialog(); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success(tr('passwords.passwordUpdated')); closeDialog(); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => api.entities.Password.delete(id),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success('Password deleted'); setDeleteTarget(null); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['passwords'] }); toast.success(tr('passwords.passwordDeleted')); setDeleteTarget(null); },
   });
 
   const closeDialog = () => {
@@ -116,7 +119,7 @@ export default function Passwords() {
 
   const handleSubmit = () => {
     if (!form.site_name || !form.username || !form.password) {
-      toast.error('Please fill all required fields');
+      toast.error(tr('passwords.pleaseFillAllRequiredFields'));
       return;
     }
     if (editing) updateMutation.mutate({ id: editing.id, data: form });
@@ -125,7 +128,7 @@ export default function Passwords() {
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
-    toast.success(`${label} copied!`);
+    toast.success(tr('notices.copied', { label: optionLabel(tr, label) }));
   };
 
   const toggleVisible = (id) => setVisiblePasswords(prev => ({ ...prev, [id]: !prev[id] }));
@@ -145,46 +148,44 @@ export default function Passwords() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <KeyRound className="w-6 h-6" /> Password Manager
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">{passwords.length} saved passwords</p>
+            <KeyRound className="w-6 h-6" /> {tr('passwords.passwordManager')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{passwords.length} {tr('passwords.savedPasswords')}</p>
         </div>
         <Button onClick={() => setDialogOpen(true)} className="gap-2">
-          <Plus className="w-4 h-4" /> Add Password
-        </Button>
+          <Plus className="w-4 h-4" /> {tr('passwords.addPassword')}</Button>
       </div>
 
       {/* Alert for weak passwords */}
       {weakCount > 0 && (
         <div className="flex items-center gap-3 p-4 bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-200 dark:border-yellow-800 rounded-xl text-sm text-yellow-800 dark:text-yellow-300">
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          <span><strong>{weakCount}</strong> weak password{weakCount > 1 ? 's' : ''} found. Consider updating them.</span>
+          <span>{tr('passwords.weakCount', { count: weakCount })}</span>
         </div>
       )}
 
       {/* Search + Category Filter */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search passwords..." className="pl-9" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={tr('passwords.searchPasswords')} className="ps-9" />
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button variant={activeCategory === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setActiveCategory('all')}>All</Button>
+          <Button variant={activeCategory === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setActiveCategory('all')}>{tr('common.all')}</Button>
           {CATEGORIES.map(c => (
-            <Button key={c} variant={activeCategory === c ? 'default' : 'outline'} size="sm" onClick={() => setActiveCategory(c)} className="capitalize">{c}</Button>
+            <Button key={c} variant={activeCategory === c ? 'default' : 'outline'} size="sm" onClick={() => setActiveCategory(c)} className="capitalize">{optionLabel(tr, c)}</Button>
           ))}
         </div>
       </div>
 
       {/* Password List */}
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center py-16 text-muted-foreground text-sm">Loading...</div>
+          <div className="flex items-center justify-center py-16 text-muted-foreground text-sm">{tr('common.loading')}</div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-muted-foreground gap-3">
             <KeyRound className="w-10 h-10 opacity-20" />
-            <p className="text-sm">No passwords found</p>
-            <Button onClick={() => setDialogOpen(true)} size="sm" className="gap-2"><Plus className="w-4 h-4" />Add your first password</Button>
+            <p className="text-sm">{tr('passwords.noPasswordsFound')}</p>
+            <Button onClick={() => setDialogOpen(true)} size="sm" className="gap-2"><Plus className="w-4 h-4" />{tr('passwords.addYourFirstPassword')}</Button>
           </div>
         ) : (
           filtered.map((p, i) => {
@@ -206,9 +207,9 @@ export default function Passwords() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-semibold">{p.site_name}</p>
-                    <Badge className={`text-xs capitalize ${CATEGORY_COLORS[p.category] || CATEGORY_COLORS.other}`}>{p.category}</Badge>
-                    {strength <= 1 && <Badge className="text-xs bg-red-100 text-red-600"><AlertTriangle className="w-2.5 h-2.5 mr-1" />Weak</Badge>}
-                    {strength >= 4 && <Badge className="text-xs bg-navy-100 text-navy-600"><CheckCircle2 className="w-2.5 h-2.5 mr-1" />Strong</Badge>}
+                    <Badge className={`text-xs capitalize ${CATEGORY_COLORS[p.category] || CATEGORY_COLORS.other}`}>{optionLabel(tr, p.category)}</Badge>
+                    {strength <= 1 && <Badge className="text-xs bg-red-100 text-red-600"><AlertTriangle className="w-2.5 h-2.5 me-1" />{tr('passwords.weak')}</Badge>}
+                    {strength >= 4 && <Badge className="text-xs bg-muted text-primary"><CheckCircle2 className="w-2.5 h-2.5 me-1" />{tr('passwords.strong')}</Badge>}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5 truncate">{p.username}</p>
                   {p.site_url && <p className="text-xs text-muted-foreground opacity-60 truncate">{p.site_url}</p>}
@@ -226,16 +227,16 @@ export default function Passwords() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => copyToClipboard(p.username, 'Username')} className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title="Copy username">
+                  <button onClick={() => copyToClipboard(p.username, 'Username')} className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title={tr('passwords.copyUsername')}>
                     <Copy className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => copyToClipboard(p.password, 'Password')} className="p-2 rounded-lg text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors" title="Copy password">
+                  <button onClick={() => copyToClipboard(p.password, 'Password')} className="p-2 rounded-lg text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors" title={tr('passwords.copyPassword')}>
                     <KeyRound className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => openEdit(p)} className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title="Edit">
+                  <button onClick={() => openEdit(p)} className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" title={tr('common.edit')}>
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={() => setDeleteTarget(p)} className="p-2 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors" title="Delete">
+                  <button onClick={() => setDeleteTarget(p)} className="p-2 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-chart-5 transition-colors" title={tr('common.delete')}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -250,43 +251,43 @@ export default function Passwords() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="w-5 h-5" /> {editing ? 'Edit Password' : 'Add Password'}
+              <KeyRound className="w-5 h-5" /> {editing ? tr('passwords.editPassword') : tr('passwords.addPassword')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
-                <Label>Site / App Name *</Label>
-                <Input value={form.site_name} onChange={e => setForm({ ...form, site_name: e.target.value })} placeholder="e.g. Google, GitHub" />
+                <Label>{tr('passwords.siteAppName')}</Label>
+                <Input value={form.site_name} onChange={e => setForm({ ...form, site_name: e.target.value })} placeholder={tr('passwords.eGGoogleGitHub')} />
               </div>
               <div className="col-span-2">
-                <Label>Website URL</Label>
+                <Label>{tr('passwords.websiteURL')}</Label>
                 <Input value={form.site_url} onChange={e => setForm({ ...form, site_url: e.target.value })} placeholder="https://google.com" />
               </div>
               <div className="col-span-2">
-                <Label>Username / Email *</Label>
+                <Label>{tr('passwords.usernameEmail')}</Label>
                 <Input value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} placeholder="you@example.com" />
               </div>
               <div className="col-span-2">
-                <Label>Password *</Label>
+                <Label>{tr('passwords.password')}</Label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Input
                       type={showPwdInForm ? 'text' : 'password'}
                       value={form.password}
                       onChange={e => setForm({ ...form, password: e.target.value })}
-                      placeholder="Enter password"
-                      className="pr-10"
+                      placeholder={tr('passwords.enterPassword')}
+                      className="pe-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPwdInForm(v => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       {showPwdInForm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  <Button type="button" variant="outline" size="icon" title="Generate password"
+                  <Button type="button" variant="outline" size="icon" title={tr('passwords.generatePassword')}
                     onClick={() => setForm({ ...form, password: generatePassword() })}>
                     <RefreshCw className="w-4 h-4" />
                   </Button>
@@ -294,25 +295,24 @@ export default function Passwords() {
                 {form.password && <div className="mt-2"><StrengthBar password={form.password} /></div>}
               </div>
               <div className="col-span-2">
-                <Label>Category</Label>
+                <Label>{tr('common.category')}</Label>
                 <Select value={form.category} onValueChange={v => setForm({ ...form, category: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}
+                    {CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{optionLabel(tr, c)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="col-span-2">
-                <Label>Notes</Label>
-                <Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Optional notes" rows={2} />
+                <Label>{tr('common.notes')}</Label>
+                <Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder={tr('passwords.optionalNotes')} rows={2} />
               </div>
             </div>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={closeDialog}>Cancel</Button>
+            <Button variant="outline" onClick={closeDialog}>{tr('common.cancel')}</Button>
             <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending}>
-              {editing ? 'Update' : 'Save'} Password
-            </Button>
+              {editing ? tr('common.update') : tr('common.save')} {tr('passwords.passwordLabel')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

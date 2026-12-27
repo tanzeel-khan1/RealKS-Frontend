@@ -68,13 +68,13 @@ export default function PersonalLayout() {
 
       <PersonalNavbar />
 
-      <main className="min-h-screen  pl-0 md:ml-0">
+      <main className="min-h-screen  ps-0 md:ms-0">
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="p-1 sm:p-6 lg:p-8 w-full"
+          className="p-4 sm:p-6 lg:p-8 w-full"
         >
           <Outlet
             context={{

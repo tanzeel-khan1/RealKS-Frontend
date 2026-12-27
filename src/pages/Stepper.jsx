@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 // import React, { useState } from 'react';
 // import { useOutletContext } from 'react-router-dom';
 // import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -133,7 +135,7 @@
 //             {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
 //               <div key={key}>
 //                 <p className="text-lg font-bold">{steps.filter(s => s.status === key).length}</p>
-//                 <p className={`text-[10px] font-medium ${cfg.text}`}>{cfg.label}</p>
+//                 <p className={`text-[10px] font-medium ${cfg.text}`}>{optionLabel(tr, cfg.label)}</p>
 //               </div>
 //             ))}
 //           </div>
@@ -158,7 +160,7 @@
 //       {steps.length > 0 && (
 //         <div className="relative">
 //           {/* Central connecting line */}
-//           <div className="absolute left-1/2 -translate-x-px top-8 bottom-8 w-0.5 bg-gradient-to-b from-border via-border/60 to-border/20 hidden md:block" />
+//           <div className="absolute start-1/2 -translate-x-px top-8 bottom-8 w-0.5 bg-gradient-to-b from-border via-border/60 to-border/20 hidden md:block" />
 
 //           <div className="space-y-0">
 //             <AnimatePresence>
@@ -179,7 +181,7 @@
 //                     className="relative flex items-center justify-center md:grid md:grid-cols-[1fr_auto_1fr] gap-0 py-3"
 //                   >
 //                     {/* Left content */}
-//                     <div className={`${isLeft ? 'md:flex' : 'md:hidden'} hidden flex-col items-end pr-6`}>
+//                     <div className={`${isLeft ? 'md:flex' : 'md:hidden'} hidden flex-col items-end pe-6`}>
 //                       <StepCard
 //                         step={step} hex={hex} cfg={STATUS_CONFIG[step.status]}
 //                         onEdit={() => openEdit(step)}
@@ -203,7 +205,7 @@
 //                     </div>
 
 //                     {/* Right content */}
-//                     <div className={`${!isLeft ? 'md:flex' : 'md:hidden'} hidden flex-col items-start pl-6`}>
+//                     <div className={`${!isLeft ? 'md:flex' : 'md:hidden'} hidden flex-col items-start ps-6`}>
 //                       <StepCard
 //                         step={step} hex={hex} cfg={STATUS_CONFIG[step.status]}
 //                         onEdit={() => openEdit(step)}
@@ -257,7 +259,7 @@
 //       <Dialog open={dialog} onOpenChange={closeDialog}>
 //         <DialogContent className="max-w-md">
 //           <DialogHeader>
-//             <DialogTitle>{editing ? `Edit Step ${editing.step_number}` : 'Add New Step'}</DialogTitle>
+//             <DialogTitle>{editing ? tr('roadmap.editStep', { number: editing.step_number }) : 'Add New Step'}</DialogTitle>
 //           </DialogHeader>
 //           <div className="space-y-4">
 //             <div>
@@ -340,7 +342,7 @@
 //   return (
 //     <div
 //       className={`group relative bg-card border border-border rounded-xl p-4 w-full max-w-[300px] shadow-sm hover:shadow-md transition-all
-//         ${align === 'right' ? 'text-right' : 'text-left'}`}
+//         ${align === 'right' ? 'text-end' : 'text-start'}`}
 //       style={{ borderLeftColor: align === 'left' ? hex : undefined, borderLeftWidth: align === 'left' ? 3 : undefined,
 //                borderRightColor: align === 'right' ? hex : undefined, borderRightWidth: align === 'right' ? 3 : undefined }}
 //     >
@@ -350,7 +352,7 @@
 //           Step {step.step_number}
 //         </span>
 //         <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${cfg.badge}`}>
-//           {cfg.label}
+//           {optionLabel(tr, cfg.label)}
 //         </span>
 //       </div>
 
@@ -380,7 +382,7 @@
 //         </button>
 //         <button
 //           onClick={onDelete}
-//           className="p-1 rounded-md hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-destructive"
+//           className="p-1 rounded-md hover:bg-destructive/10 transition-colors text-muted-foreground hover:text-chart-5"
 //           title="Delete"
 //         >
 //           <Trash2 className="w-3.5 h-3.5" />
@@ -439,7 +441,7 @@ const STATUS_CONFIG = {
   },
   completed: {
     label: 'Completed',
-    badge: 'bg-navy-700 text-white',
+    badge: 'bg-primary text-primary-foreground',
   },
 };
 
@@ -462,6 +464,7 @@ const emptyForm = {
 };
 
 export default function Stepper() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies } = useOutletContext();
   const companyId = activeCompany?.id;
   const queryClient = useQueryClient();
@@ -487,9 +490,9 @@ export default function Stepper() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['steps'] });
       closeDialog();
-      toast.success('Step added');
+      toast.success(tr('roadmap.stepAdded'));
     },
-    onError: () => toast.error('Failed to add step'),
+    onError: () => toast.error(tr('roadmap.failedToAddStep')),
   });
 
   const updateMutation = useMutation({
@@ -497,9 +500,9 @@ export default function Stepper() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['steps'] });
       closeDialog();
-      toast.success('Step updated');
+      toast.success(tr('roadmap.stepUpdated'));
     },
-    onError: () => toast.error('Failed to update step'),
+    onError: () => toast.error(tr('roadmap.failedToUpdateStep')),
   });
 
   const deleteMutation = useMutation({
@@ -507,9 +510,9 @@ export default function Stepper() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['steps'] });
       setDeleteTarget(null);
-      toast.success('Step deleted');
+      toast.success(tr('roadmap.stepDeleted'));
     },
-    onError: () => toast.error('Failed to delete step'),
+    onError: () => toast.error(tr('roadmap.failedToDeleteStep')),
   });
 
   const closeDialog = () => {
@@ -579,9 +582,7 @@ export default function Stepper() {
 
       {isLoading && (
         <div className="flex items-center justify-center py-20 text-muted-foreground">
-          <Loader className="w-5 h-5 animate-spin mr-2" />
-          Loading roadmap...
-        </div>
+          <Loader className="w-5 h-5 animate-spin me-2" />{tr('roadmap.loadingRoadmap')}</div>
       )}
 
       {!isLoading && steps.length === 0 && (
@@ -625,30 +626,24 @@ function RoadmapHeader({
   pct,
   onCreate,
 }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Roadmap Stepper
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('roadmap.roadmapStepper')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {steps.length} steps · {completed} completed · {inProgress} in progress
-          </p>
+            {steps.length} {tr('roadmap.steps')} {completed} {tr('roadmap.completed')} {inProgress} {tr('roadmap.inProgress')}</p>
         </div>
 
         <Button onClick={onCreate} className="gap-2 w-full md:w-auto">
-          <Plus className="w-4 h-4" />
-          Add Step
-        </Button>
+          <Plus className="w-4 h-4" />{tr('roadmap.addStep')}</Button>
       </div>
 
       {steps.length > 0 && (
         <div className="mt-5">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold text-muted-foreground">
-              Overall Progress
-            </span>
+            <span className="text-xs font-semibold text-muted-foreground">{tr('roadmap.overallProgress')}</span>
             <span className="text-xs font-bold">{pct}%</span>
           </div>
 
@@ -667,21 +662,18 @@ function RoadmapHeader({
 }
 
 function EmptyState({ onCreate }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center py-24 text-muted-foreground gap-4 border border-dashed border-border rounded-2xl">
       <span className="text-6xl opacity-30">🛣️</span>
 
       <div className="text-center">
-        <p className="font-semibold text-foreground">No steps yet</p>
-        <p className="text-sm mt-1">
-          Add your first roadmap step to get started.
-        </p>
+        <p className="font-semibold text-foreground">{tr('roadmap.noStepsYet')}</p>
+        <p className="text-sm mt-1">{tr('roadmap.addYourFirstRoadmapStepToGet')}</p>
       </div>
 
       <Button onClick={onCreate} className="gap-2 mt-1">
-        <Plus className="w-4 h-4" />
-        Add First Step
-      </Button>
+        <Plus className="w-4 h-4" />{tr('roadmap.addFirstStep')}</Button>
     </div>
   );
 }
@@ -693,12 +685,13 @@ function RoadmapView({
   onDelete,
   onCycleStatus,
 }) {
+  const { t: tr } = useTranslation();
   return (
     <div className="relative overflow-hidden   px-4 md:px-10 py-8 md:py-10  min-h-[720px]">
       <RoadmapBackground />
 
       <div className="relative z-10 flex items-center justify-between mb-8">
-        <div className="w-9 h-9 rounded-full bg-[#3a56c2] text-white flex items-center justify-center shadow-lg">
+        <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
           <Crown className="w-5 h-5 fill-current" />
         </div>
 
@@ -722,7 +715,7 @@ function RoadmapView({
                   transition={{ delay: index * 0.04 }}
                   className="relative grid grid-cols-1 md:grid-cols-[1fr_96px_1fr] items-center min-h-[118px] md:min-h-[132px]"
                 >
-                  <div className="hidden md:flex justify-end pr-5">
+                  <div className="hidden md:flex justify-end pe-5">
                     {align === 'left' && (
                       <StepCard
                         step={step}
@@ -741,7 +734,7 @@ function RoadmapView({
                     />
                   </div>
 
-                  <div className="hidden md:flex justify-start pl-5">
+                  <div className="hidden md:flex justify-start ps-5">
                     {align === 'right' && (
                       <StepCard
                         step={step}
@@ -753,8 +746,8 @@ function RoadmapView({
                     )}
                   </div>
 
-                  <div className="md:hidden relative pl-16">
-                    <div className="absolute left-2 top-1">
+                  <div className="md:hidden relative ps-16">
+                    <div className="absolute start-2 top-1">
                       <StepNode
                         step={step}
                         onClick={() => onCycleStatus(step)}
@@ -778,15 +771,13 @@ function RoadmapView({
         <div className="flex justify-center pt-8">
           <button
             onClick={onCreate}
-            className="flex items-center gap-2 rounded-full bg-[#3a56c2] px-6 py-3 text-sm font-black text-white shadow-lg hover:scale-105 transition-transform"
+            className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-black text-white shadow-lg hover:scale-105 transition-transform"
           >
-            <Plus className="w-4 h-4" />
-            Add Next Step
-          </button>
+            <Plus className="w-4 h-4" />{tr('roadmap.addNextStep')}</button>
         </div>
       </div>
 
-      <div className="absolute bottom-4 right-5 text-[#3a56c2] rotate-12 opacity-90">
+      <div className="absolute bottom-4 end-5 text-primary rotate-12 opacity-90">
         <Rocket className="w-16 h-16 fill-current" />
       </div>
     </div>
@@ -799,16 +790,16 @@ function RoadmapBackground() {
       <div className="absolute inset-0 " />
 
       <div className="absolute inset-0 opacity-20">
-        <div className="absolute left-8 top-20 w-32 h-32 border border-white/10 rotate-45" />
-        <div className="absolute right-14 top-40 w-28 h-28 border border-white/10 rotate-45" />
-        <div className="absolute left-20 bottom-24 w-24 h-24 border border-white/10 rotate-45" />
+        <div className="absolute start-8 top-20 w-32 h-32 border border-white/10 rotate-45" />
+        <div className="absolute end-14 top-40 w-28 h-28 border border-white/10 rotate-45" />
+        <div className="absolute start-20 bottom-24 w-24 h-24 border border-white/10 rotate-45" />
       </div>
 
-      <div className="absolute left-1/2 top-2 -translate-x-1/2 text-[#3a56c2] opacity-80 text-3xl leading-none">
+      <div className="absolute start-1/2 rtl:translate-x-1/2 top-2 -translate-x-1/2 text-primary opacity-80 text-3xl leading-none">
         
       </div>
 
-      <div className="absolute left-1/2 bottom-16 -translate-x-1/2 text-[#3a56c2] opacity-80 text-3xl leading-none">
+      <div className="absolute start-1/2 rtl:translate-x-1/2 bottom-16 -translate-x-1/2 text-primary opacity-80 text-3xl leading-none">
         
       </div>
     </>
@@ -819,7 +810,7 @@ function RoadPath() {
   return (
     <>
       <svg
-        className="hidden md:block absolute left-1/2 top-0 h-[calc(100%-80px)] w-[190px] -translate-x-1/2 pointer-events-none overflow-visible"
+        className="hidden md:block absolute start-1/2 rtl:translate-x-1/2 top-0 h-[calc(100%-80px)] w-[190px] -translate-x-1/2 pointer-events-none overflow-visible"
         viewBox="0 0 190 900"
         preserveAspectRatio="none"
       >
@@ -859,22 +850,23 @@ function RoadPath() {
         />
       </svg>
 
-      <div className="md:hidden absolute left-[34px] top-3 bottom-24 w-8 rounded-full border-l-[12px] border-[#2d43a4]">
-        <div className="absolute left-[-8px] top-0 bottom-0 border-l-2 border-dashed border-[#3b064c]" />
+      <div className="md:hidden absolute start-[34px] top-3 bottom-24 w-8 rounded-full border-s-[12px] border-primary">
+        <div className="absolute start-[-8px] top-0 bottom-0 border-s-2 border-dashed border-gold" />
       </div>
     </>
   );
 }
 
 function StepNode({ step, onClick }) {
+  const { t: tr } = useTranslation();
   const isCompleted = step.status === 'completed';
   const isInProgress = step.status === 'in_progress';
 
   return (
     <button
       onClick={onClick}
-      title="Click to cycle status"
-      className="w-12 h-12 rounded-full bg-[#1b1020] border-[5px] border-[#2d43a4] text-white flex items-center justify-center text-sm font-black shadow-xl hover:scale-110 transition-transform"
+      title={tr('roadmap.clickToCycleStatus')}
+      className="w-12 h-12 rounded-full bg-hero border-[5px] border-primary text-white flex items-center justify-center text-sm font-black shadow-xl hover:scale-110 transition-transform"
     >
       {isCompleted ? (
         <Check className="w-5 h-5" />
@@ -894,29 +886,29 @@ function StepCard({
   onDelete,
   onCycleStatus,
 }) {
+  const { t: tr } = useTranslation();
   const cfg = STATUS_CONFIG[step.status] || STATUS_CONFIG.not_started;
 
   return (
     <div
       className={`
         group relative w-full max-w-[285px] rounded-xl
-        bg-gradient-to-br from-[#5b7ad4] via-[#3a56c2] to-[#2d43a4]
+        bg-primary
         px-4 py-3 text-white shadow-[0_12px_30px_rgba(0,0,0,0.22)]
-        border border-navy-300/70
-        ${align === 'left' ? 'md:text-left' : 'md:text-left'}
+        border border-primary/70
+        ${align === 'left' ? 'md:text-start' : 'md:text-start'}
       `}
     >
       <div
         className={`
-          hidden md:block absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-[#2d43a4] rotate-45
-          ${align === 'left' ? '-right-2' : '-left-2'}
+          hidden md:block absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-primary rotate-45
+          ${align === 'left' ? '-end-2' : '-start-2'}
         `}
       />
 
       <div className="relative z-10">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[10px] font-black uppercase tracking-wide">
-            Phase {step.step_number}
+          <span className="text-[10px] font-black uppercase tracking-wide">{tr('roadmap.phase')} {step.step_number}
           </span>
 
           <span
@@ -925,7 +917,7 @@ function StepCard({
               ${cfg.badge}
             `}
           >
-            {cfg.label}
+            {optionLabel(tr, cfg.label)}
           </span>
         </div>
 
@@ -943,7 +935,7 @@ function StepCard({
           <button
             onClick={onEdit}
             className="p-1 rounded-md hover:bg-black/10 transition-colors"
-            title="Edit"
+            title={tr('common.edit')}
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>
@@ -951,7 +943,7 @@ function StepCard({
           <button
             onClick={onCycleStatus}
             className="p-1 rounded-md hover:bg-black/10 transition-colors"
-            title="Cycle status"
+            title={tr('roadmap.cycleStatus')}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
           </button>
@@ -959,7 +951,7 @@ function StepCard({
           <button
             onClick={onDelete}
             className="p-1 rounded-md hover:bg-red-500/20 transition-colors"
-            title="Delete"
+            title={tr('common.delete')}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -979,18 +971,19 @@ function StepDialog({
   createPending,
   updatePending,
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={closeDialog}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {editing ? `Edit Step ${editing.step_number}` : 'Add New Step'}
+            {editing ? `Edit Step ${editing.step_number}` : tr('roadmap.addNewStep')}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
-            <Label>Step Title *</Label>
+            <Label>{tr('roadmap.stepTitle')}</Label>
             <Input
               value={form.title}
               onChange={(e) =>
@@ -999,12 +992,12 @@ function StepDialog({
                   title: e.target.value,
                 })
               }
-              placeholder="e.g. MVP Launch, Market Research..."
+              placeholder={tr('roadmap.eGMVPLaunchMarketResearch')}
             />
           </div>
 
           <div>
-            <Label>Description</Label>
+            <Label>{tr('common.description')}</Label>
             <Textarea
               value={form.description}
               onChange={(e) =>
@@ -1013,14 +1006,14 @@ function StepDialog({
                   description: e.target.value,
                 })
               }
-              placeholder="What needs to happen in this step?"
+              placeholder={tr('roadmap.whatNeedsToHappenInThisStep')}
               className="min-h-[90px] resize-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Status</Label>
+              <Label>{tr('common.status')}</Label>
               <Select
                 value={form.status}
                 onValueChange={(value) =>
@@ -1037,7 +1030,7 @@ function StepDialog({
                 <SelectContent>
                   {Object.entries(STATUS_CONFIG).map(([key, value]) => (
                     <SelectItem key={key} value={key}>
-                      {value.label}
+                      {optionLabel(tr, value.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1045,7 +1038,7 @@ function StepDialog({
             </div>
 
             <div>
-              <Label>Color</Label>
+              <Label>{tr('common.color')}</Label>
               <div className="flex gap-1.5 flex-wrap mt-2">
                 {STEP_COLORS.map((color) => (
                   <button
@@ -1071,18 +1064,16 @@ function StepDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={closeDialog}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={closeDialog}>{tr('common.cancel')}</Button>
 
           <Button
             onClick={handleSubmit}
             disabled={!form.title.trim() || createPending || updatePending}
           >
             {createPending || updatePending ? (
-              <Loader className="w-4 h-4 animate-spin mr-2" />
+              <Loader className="w-4 h-4 animate-spin me-2" />
             ) : null}
-            {editing ? 'Save Changes' : 'Add Step'}
+            {editing ? tr('common.saveChanges') : tr('roadmap.addStep')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1095,6 +1086,7 @@ function DeleteDialog({
   setDeleteTarget,
   deleteMutation,
 }) {
+  const { t: tr } = useTranslation();
   return (
     <Dialog
       open={!!deleteTarget}
@@ -1102,24 +1094,18 @@ function DeleteDialog({
     >
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Delete Step?</DialogTitle>
+          <DialogTitle>{tr('roadmap.deleteStep')}</DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          Are you sure you want to delete{' '}
-          <strong>
-            Step {deleteTarget?.step_number}: {deleteTarget?.title}
-          </strong>
-          ? Steps will be re-numbered automatically.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr('common.areYouSureYouWantToDelete')}{' '}
+          <strong>{tr('roadmap.step')} {deleteTarget?.step_number}: {deleteTarget?.title}
+          </strong>{tr('roadmap.stepsWillBeReNumberedAutomatically')}</p>
 
         <DialogFooter>
           <Button
             variant="outline"
             onClick={() => setDeleteTarget(null)}
-          >
-            Cancel
-          </Button>
+          >{tr('common.cancel')}</Button>
 
           <Button
             variant="destructive"
@@ -1127,10 +1113,8 @@ function DeleteDialog({
             disabled={deleteMutation.isPending}
           >
             {deleteMutation.isPending ? (
-              <Loader className="w-4 h-4 animate-spin mr-2" />
-            ) : null}
-            Delete
-          </Button>
+              <Loader className="w-4 h-4 animate-spin me-2" />
+            ) : null}{tr('common.delete')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useMemo } from 'react';
 import { DollarSign, TrendingDown, TrendingUp, BarChart2, Filter, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -39,6 +41,7 @@ function StatCard({ icon: Icon, label, value, color, sub }) {
 }
 
 export default function FinancialSection({ companies, allInvoices, allExpenses, activeCompany }) {
+  const { t: tr } = useTranslation();
   const [dateFilter, setDateFilter] = useState('all');
   const [companyFilter, setCompanyFilter] = useState('all');
   const [customFrom, setCustomFrom] = useState('');
@@ -83,7 +86,7 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">Financial Overview</h2>
+        <h2 className="text-xl font-bold">{tr('financials.financialOverview')}</h2>
       </div>
 
       {/* Filters */}
@@ -98,16 +101,16 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
               className="h-7 text-xs px-3"
               onClick={() => setDateFilter(f.value)}
             >
-              {f.label}
+              {optionLabel(tr, f.label)}
             </Button>
           ))}
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
           <SelectTrigger className="h-7 w-44 text-xs">
-            <SelectValue placeholder="All Companies" />
+            <SelectValue placeholder={tr('financials.allCompanies')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Companies</SelectItem>
+            <SelectItem value="all">{tr('financials.allCompanies')}</SelectItem>
             {companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -117,21 +120,21 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
       {dateFilter === 'custom' && (
         <div className="flex gap-3 items-center">
           <Input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)} className="w-40 h-8 text-xs" />
-          <span className="text-muted-foreground text-xs">to</span>
+          <span className="text-muted-foreground text-xs">{tr('financials.to')}</span>
           <Input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} className="w-40 h-8 text-xs" />
         </div>
       )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard icon={DollarSign} label="Total Revenue" value={formatCurrency(totalRevenue, currency)}
-          color={{ bg: 'bg-navy-100', text: 'text-navy-600' }} sub={`${filteredInvoices.length} paid invoices`} />
-        <StatCard icon={TrendingDown} label="Total Expenses" value={formatCurrency(totalExpenses, currency)}
+        <StatCard icon={DollarSign} label={tr('common.totalRevenue')} value={formatCurrency(totalRevenue, currency)}
+          color={{ bg: 'bg-muted', text: 'text-primary' }} sub={`${filteredInvoices.length} ${tr('dashboard.paidInvoices')}`} />
+        <StatCard icon={TrendingDown} label={tr('financials.totalExpenses')} value={formatCurrency(totalExpenses, currency)}
           color={{ bg: 'bg-red-100', text: 'text-red-500' }} sub={`${filteredExpenses.length} approved`} />
-        <StatCard icon={TrendingUp} label="Net Profit" value={formatCurrency(netProfit, currency)}
+        <StatCard icon={TrendingUp} label={tr('financials.netProfit')} value={formatCurrency(netProfit, currency)}
           color={{ bg: netProfit >= 0 ? 'bg-sky-100' : 'bg-red-100', text: netProfit >= 0 ? 'text-sky-700' : 'text-red-500' }} sub="Revenue − Expenses" />
-        <StatCard icon={BarChart2} label="Profit Margin" value={`${profitMargin}%`}
-          color={{ bg: 'bg-blue-100', text: 'text-blue-600' }} sub="Overall margin" />
+        <StatCard icon={BarChart2} label={tr('financials.profitMargin')} value={`${profitMargin}%`}
+          color={{ bg: 'bg-blue-100', text: 'text-blue-600' }} sub={tr('common.margin')} />
       </div>
 
       {/* Per company chart */}
@@ -139,17 +142,17 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
         <div className="bg-card border border-border rounded-xl p-5">
           <div className="flex items-center gap-2 mb-4">
             <Building2 className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-sm">Company-wise Breakdown</h3>
+            <h3 className="font-semibold text-sm">{tr('financials.companyWiseBreakdown')}</h3>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={companyBreakdown} barCategoryGap="30%">
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} tickFormatter={v => formatCompactCurrency(v, currency)} />
               <Tooltip formatter={v => formatCurrency(v, currency)} />
-              <Bar dataKey="Revenue" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Expenses" fill="hsl(var(--chart-5))" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Profit" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Revenue" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Expenses" fill="var(--chart-5)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Profit" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -158,7 +161,7 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
       {/* Company table */}
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-5 py-3 border-b border-border">
-          <h3 className="font-semibold text-sm">Company Summary</h3>
+          <h3 className="font-semibold text-sm">{tr('financials.companySummary')}</h3>
         </div>
         <div className="divide-y divide-border">
           {companies.map(c => {
@@ -170,21 +173,21 @@ export default function FinancialSection({ companies, allInvoices, allExpenses, 
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{c.name}</p>
-                  <p className="text-[10px] text-muted-foreground">{c.industry || 'No industry'}</p>
+                  <p className="text-[10px] text-muted-foreground">{c.industry || tr('financials.noIndustry')}</p>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-navy-600 font-medium">{formatCurrency(row.Revenue, c.currency)}</p>
-                  <p className="text-[10px] text-muted-foreground">revenue</p>
+                <div className="text-end">
+                  <p className="text-xs text-primary font-medium">{formatCurrency(row.Revenue, c.currency)}</p>
+                  <p className="text-[10px] text-muted-foreground">{tr('financials.revenue')}</p>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <p className="text-xs text-red-500 font-medium">{formatCurrency(row.Expenses, c.currency)}</p>
-                  <p className="text-[10px] text-muted-foreground">expenses</p>
+                  <p className="text-[10px] text-muted-foreground">{tr('financials.expenses')}</p>
                 </div>
-                <div className="text-right">
-                  <p className={`text-xs font-bold ${row.Profit >= 0 ? 'text-navy-600' : 'text-red-500'}`}>
+                <div className="text-end">
+                  <p className={`text-xs font-bold ${row.Profit >= 0 ? 'text-primary' : 'text-red-500'}`}>
                     {formatCurrency(row.Profit, c.currency)}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">profit</p>
+                  <p className="text-[10px] text-muted-foreground">{tr('financials.profit')}</p>
                 </div>
               </div>
             );

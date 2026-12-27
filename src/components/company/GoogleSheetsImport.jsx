@@ -1,16 +1,19 @@
+import { displayLocale } from '@/i18n/dates';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { api } from '@/api/apiClient';
 import { Loader2, Sparkles, Table2, RefreshCw } from 'lucide-react';
 
 const CATEGORY_COLORS = {
-  marketing: 'bg-blue-100 text-blue-700', salaries: 'bg-purple-100 text-purple-700',
+  marketing: 'bg-muted text-primary', salaries: 'bg-purple-100 text-purple-700',
   software: 'bg-cyan-100 text-cyan-700', operations: 'bg-orange-100 text-orange-700',
-  equipment: 'bg-yellow-100 text-yellow-700', taxes: 'bg-red-100 text-red-700',
-  travel: 'bg-navy-200 text-navy-800', legal: 'bg-indigo-100 text-indigo-700',
+  equipment: 'bg-yellow-100 text-yellow-700', taxes: 'bg-danger/10 text-chart-5',
+  travel: 'bg-muted text-primary', legal: 'bg-indigo-100 text-indigo-700',
   misc: 'bg-gray-100 text-gray-700',
 };
 
 export default function GoogleSheetsImport({ currency, onExtracted }) {
+  const { t: tr } = useTranslation();
   const [sheets, setSheets] = useState([]);
   const [loadingSheets, setLoadingSheets] = useState(true);
   const [selectedSheet, setSelectedSheet] = useState(null);
@@ -101,8 +104,7 @@ Return ONLY valid JSON:
 
   if (loadingSheets) return (
     <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
-      <Loader2 className="w-4 h-4 animate-spin" /> Loading your Google Sheets...
-    </div>
+      <Loader2 className="w-4 h-4 animate-spin" /> {tr('imports.loadingYourGoogleSheets')}</div>
   );
 
   return (
@@ -111,25 +113,24 @@ Return ONLY valid JSON:
       {!selectedSheet || extractedData ? (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-muted-foreground">Select a spreadsheet to import:</p>
+            <p className="text-sm font-medium text-muted-foreground">{tr('imports.selectASpreadsheetToImport')}</p>
             <button onClick={loadSheets} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
-              <RefreshCw className="w-3 h-3" /> Refresh
-            </button>
+              <RefreshCw className="w-3 h-3" /> {tr('common.refresh')}</button>
           </div>
           {sheets.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">No Google Sheets found in your Drive.</p>
+            <p className="text-sm text-muted-foreground text-center py-4">{tr('imports.noGoogleSheetsFoundInYourDrive')}</p>
           ) : (
             <div className="space-y-1.5 max-h-48 overflow-y-auto">
               {sheets.map(sheet => (
                 <button
                   key={sheet.id}
                   onClick={() => handleSelectSheet(sheet)}
-                  className={`w-full text-left p-3 rounded-lg border transition-colors flex items-center gap-3 ${selectedSheet?.id === sheet.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary hover:bg-primary/5'}`}
+                  className={`w-full text-start p-3 rounded-lg border transition-colors flex items-center gap-3 ${selectedSheet?.id === sheet.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary hover:bg-primary/5'}`}
                 >
-                  <Table2 className="w-4 h-4 text-navy-600 flex-shrink-0" />
+                  <Table2 className="w-4 h-4 text-primary flex-shrink-0" />
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{sheet.name}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(sheet.modifiedTime).toLocaleDateString()}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(sheet.modifiedTime).toLocaleDateString(displayLocale())}</p>
                   </div>
                 </button>
               ))}
@@ -142,8 +143,8 @@ Return ONLY valid JSON:
       {(fetching || analyzing) && (
         <div className="flex flex-col items-center justify-center py-6 gap-3 text-muted-foreground">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-sm font-medium">{fetching ? 'Fetching sheet data...' : 'AI is analyzing all tabs...'}</p>
-          {analyzing && <p className="text-xs text-center text-muted-foreground max-w-xs">Reading all tabs and extracting expenses, invoices, and financial records</p>}
+          <p className="text-sm font-medium">{fetching ? tr('imports.fetchingSheetData') : tr('imports.aIIsAnalyzingAllTabs')}</p>
+          {analyzing && <p className="text-xs text-center text-muted-foreground max-w-xs">{tr('imports.readingAllTabsAndExtractingExpensesInvoices')}</p>}
         </div>
       )}
 
@@ -155,11 +156,11 @@ Return ONLY valid JSON:
             <div>
               <p className="text-sm text-foreground">{extractedData.summary}</p>
               <button onClick={() => { setSelectedSheet(null); setExtractedData(null); onExtracted(null); }}
-                className="text-xs text-primary hover:underline mt-1">← Choose different sheet</button>
+                className="text-xs text-primary hover:underline mt-1">{tr('imports.chooseDifferentSheet')}</button>
             </div>
           </div>
 
-          <p className="text-xs text-navy-600 font-medium text-center">✓ Data extracted — preview shown below</p>
+          <p className="text-xs text-primary font-medium text-center">{tr('imports.dataExtractedPreviewShownBelow')}</p>
         </div>
       )}
     </div>

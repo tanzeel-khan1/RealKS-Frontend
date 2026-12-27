@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
   Dialog,
@@ -44,6 +45,7 @@ const steps = [
 ];
 
 export default function WelcomeModal({ open, onClose, userName }) {
+  const { t: tr } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="sm:max-w-lg">
@@ -52,17 +54,14 @@ export default function WelcomeModal({ open, onClose, userName }) {
             <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
-            <DialogTitle className="text-xl">
-              Welcome{userName ? `, ${userName.split(' ')[0]}` : ''}!
+            <DialogTitle className="text-xl">{tr('welcome.welcome')}{userName ? `, ${userName.split(' ')[0]}` : ''}!
             </DialogTitle>
           </div>
-          <DialogDescription>
-            Your account is verified. Here is a quick guide to get you started with Ranvola.
-          </DialogDescription>
+          <DialogDescription>{tr('welcome.yourAccountIsVerifiedHereIsA')}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          {steps.map((step) => {
+          {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <div
@@ -73,9 +72,9 @@ export default function WelcomeModal({ open, onClose, userName }) {
                   <Icon className="w-4 h-4 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold">{step.title}</p>
+                  <p className="text-sm font-semibold">{tr('welcome.heading' + index)}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">
-                    {step.description}
+                    {tr('welcome.body' + index)}
                   </p>
                 </div>
               </div>
@@ -84,9 +83,7 @@ export default function WelcomeModal({ open, onClose, userName }) {
         </div>
 
         <DialogFooter>
-          <Button onClick={onClose} className="w-full sm:w-auto">
-            Get Started
-          </Button>
+          <Button onClick={onClose} className="w-full sm:w-auto">{tr('welcome.getStarted')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

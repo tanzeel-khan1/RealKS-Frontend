@@ -1,13 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { MessageSquare, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 
 const STATUS_COLORS = {
   new: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-  in_progress: 'bg-blue-100 text-blue-700 border-blue-200',
+  in_progress: 'bg-muted text-primary border-blue-200',
   on_hold: 'bg-orange-100 text-orange-700 border-orange-200',
-  done: 'bg-navy-700 text-white border-navy-700',
+  done: 'bg-primary text-primary-foreground border-primary',
   cancelled: 'bg-gray-100 text-gray-500 border-gray-200',
 };
 
@@ -18,19 +19,20 @@ const PRIORITY_DOT = {
 };
 
 export default function IdeaCard({ idea, commentCount, onClick }) {
+  const { t: tr } = useTranslation();
   return (
     <div
       onClick={() => onClick(idea)}
       className="bg-card border border-border rounded-xl p-4 cursor-pointer hover:shadow-md hover:shadow-primary/5 transition-all space-y-3"
     >
       <p className="text-sm font-semibold leading-snug">{idea.title}</p>
-      <p className="text-xs text-muted-foreground font-mono">IDEA-{idea.id?.slice(-4).toUpperCase()}</p>
+      <p className="text-xs text-muted-foreground font-mono">{tr('common.iDEA')}{idea.id?.slice(-4).toUpperCase()}</p>
 
       <div className="flex items-center gap-2">
         <div className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[idea.priority] || 'bg-gray-400'}`} />
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <User className="w-3 h-3" />
-          <span>{idea.created_by_name || idea.created_by || 'Unknown'}</span>
+          <span>{idea.created_by_name || idea.created_by || tr('common.unknown')}</span>
         </div>
       </div>
 

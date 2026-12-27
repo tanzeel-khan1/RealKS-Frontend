@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 // import React, { useState, useMemo, useEffect } from 'react';
 // import { useQuery } from '@tanstack/react-query';
 // import { api } from '@/api/apiClient';
@@ -194,13 +195,13 @@
 
 //         <p
 //           className={`text-[10px] font-medium flex items-center gap-1 ${isUserOnline(selectedUser.email)
-//               ? "text-navy-500"
+//               ? "text-primary"
 //               : "text-gray-400"
 //             }`}
 //         >
 //           <span
 //             className={`w-1.5 h-1.5 rounded-full inline-block ${isUserOnline(selectedUser.email)
-//                 ? "bg-navy-500"
+//                 ? "bg-primary"
 //                 : "bg-gray-400"
 //               }`}
 //           />
@@ -220,7 +221,7 @@
 
 //       {/* CONTACTS */}
 
-//       <div className="w-72  flex-shrink-0 border-r border-border flex flex-col bg-card">
+//       <div className="w-72  flex-shrink-0 border-e border-border flex flex-col bg-card">
 
 //         <div className="px-4 py-3.5 border-b border-border">
 //           <h2 className="text-sm font-bold">
@@ -237,13 +238,13 @@
 
 //           <div className="relative">
 
-//             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+//             <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
 
 //             <Input
 //               value={search}
 //               onChange={e => setSearch(e.target.value)}
 //               placeholder="Search contacts..."
-//               className="pl-8 h-8 text-xs bg-muted border-0"
+//               className="ps-8 h-8 text-xs bg-muted border-0"
 //             />
 
 //           </div>
@@ -275,9 +276,9 @@
 //                 <button
 //                   key={contact.email}
 //                   onClick={() => setSelectedUser(contact)}
-//                   className={`w-full flex items-center gap-3 px-3 py-3 transition-colors text-left hover:bg-muted/40 border-b border-border/40
+//                   className={`w-full flex items-center gap-3 px-3 py-3 transition-colors text-start hover:bg-muted/40 border-b border-border/40
 //                   ${isActive
-//                       ? 'bg-primary/10 border-l-2 border-l-primary'
+//                       ? 'bg-primary/10 border-s-2 border-s-primary'
 //                       : ''
 //                     }`}
 //                 >
@@ -368,6 +369,7 @@ function dmRoomId(emailA, emailB) {
 }
 
 export default function PersonalChat({ currentUser, companies }) {
+  const { t: tr } = useTranslation();
 
   const [selectedUser, setSelectedUser] = useState(null);
   const [search, setSearch] = useState('');
@@ -465,12 +467,12 @@ export default function PersonalChat({ currentUser, companies }) {
       <div>
         <p className="text-sm font-semibold">{selectedUser.name}</p>
         <p className={`text-[10px] flex items-center gap-1 ${
-          isUserOnline(selectedUser.email) ? "text-navy-500" : "text-gray-400"
+          isUserOnline(selectedUser.email) ? "text-primary" : "text-gray-400"
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${
-            isUserOnline(selectedUser.email) ? "bg-navy-500" : "bg-gray-400"
+            isUserOnline(selectedUser.email) ? "bg-primary" : "bg-gray-400"
           }`} />
-          {isUserOnline(selectedUser.email) ? "Active" : "Offline"}
+          {isUserOnline(selectedUser.email) ? tr('common.active') : tr('common.offline')}
         </p>
       </div>
     </div>
@@ -486,26 +488,25 @@ export default function PersonalChat({ currentUser, companies }) {
       {/* CONTACTS */}
       <div className={`
         w-full md:w-72
-        flex-shrink-0 border-b md:border-b-0 md:border-r border-border
+        flex-shrink-0 border-b md:border-b-0 md:border-e border-border
         flex flex-col bg-card
         ${selectedUser ? "hidden md:flex" : "flex"}
       `}>
 
         <div className="px-4 py-3 border-b border-border">
-          <h2 className="text-sm font-bold">Messages</h2>
+          <h2 className="text-sm font-bold">{tr('personal.messages')}</h2>
           <p className="text-xs text-muted-foreground">
-            {contacts.length} contacts
-          </p>
+            {contacts.length} {tr('personal.contacts')}</p>
         </div>
 
         <div className="px-3 py-2 border-b border-border">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search..."
-              className="pl-8 h-8 text-xs bg-muted border-0"
+              placeholder={tr('common.search')}
+              className="ps-8 h-8 text-xs bg-muted border-0"
             />
           </div>
         </div>
@@ -514,7 +515,7 @@ export default function PersonalChat({ currentUser, companies }) {
           {filteredContacts.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-muted-foreground text-center">
               <Users className="w-8 h-8 opacity-20 mb-2" />
-              <p className="text-xs">No contacts</p>
+              <p className="text-xs">{tr('personal.noContacts')}</p>
             </div>
           ) : (
             filteredContacts.map(contact => {
@@ -525,9 +526,9 @@ export default function PersonalChat({ currentUser, companies }) {
                   key={contact.email}
                   onClick={() => setSelectedUser(contact)}
                   className={`
-                    w-full flex items-center gap-3 px-3 py-3 text-left
+                    w-full flex items-center gap-3 px-3 py-3 text-start
                     hover:bg-muted/40 border-b border-border/40
-                    ${active ? "bg-primary/10 md:border-l-2 md:border-l-primary" : ""}
+                    ${active ? "bg-primary/10 md:border-s-2 md:border-s-primary" : ""}
                   `}
                 >
                   <Avatar name={contact.name} email={contact.email} size={9} />
@@ -556,7 +557,7 @@ export default function PersonalChat({ currentUser, companies }) {
         {!selectedUser ? (
           <div className="flex flex-1 items-center justify-center text-muted-foreground flex-col gap-2">
             <MessageSquare className="w-10 h-10 opacity-30" />
-            <p className="text-sm font-medium">Select a contact</p>
+            <p className="text-sm font-medium">{tr('personal.selectAContact')}</p>
           </div>
         ) : (
           <ChatBox

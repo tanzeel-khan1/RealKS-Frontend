@@ -1,3 +1,5 @@
+import { displayLocale } from '@/i18n/dates';
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Trash2, BookOpen, Plus } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -5,18 +7,19 @@ import { AnimatePresence, motion } from 'framer-motion';
 const COLOR_MAP = {
   yellow:  { bg: 'bg-yellow-50 border-yellow-200',  dot: 'bg-yellow-400' },
   blue:    { bg: 'bg-blue-50 border-blue-200',      dot: 'bg-blue-400' },
-  green:   { bg: 'bg-navy-50 border-navy-200',    dot: 'bg-navy-700' },
+  green:   { bg: 'bg-muted border-muted',    dot: 'bg-primary' },
   pink:    { bg: 'bg-pink-50 border-pink-200',      dot: 'bg-pink-400' },
   purple:  { bg: 'bg-purple-50 border-purple-200',  dot: 'bg-purple-400' },
   white:   { bg: 'bg-card border-border',            dot: 'bg-muted-foreground' },
 };
 
 export default function NotesGrid({ notes, onEdit, onDelete, onAddNew }) {
+  const { t: tr } = useTranslation();
   if (notes.length === 0) {
     return (
       <div className="text-center py-20 text-muted-foreground">
         <BookOpen className="w-10 h-10 mx-auto mb-3 opacity-20" />
-        <p className="text-sm">No notes yet. Add one!</p>
+        <p className="text-sm">{tr('common.noNotesYetAddOne')}</p>
       </div>
     );
   }
@@ -43,7 +46,7 @@ export default function NotesGrid({ notes, onEdit, onDelete, onAddNew }) {
                 </div>
                 <button
                   onClick={e => { e.stopPropagation(); onDelete(note.id); }}
-                  className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-all flex-shrink-0"
+                  className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-chart-5 transition-all flex-shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -54,7 +57,7 @@ export default function NotesGrid({ notes, onEdit, onDelete, onAddNew }) {
                 </p>
               )}
               <p className="text-[10px] text-muted-foreground mt-3">
-                {new Date(note.created_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                {new Date(note.created_date).toLocaleDateString(displayLocale('en-GB'), { day: '2-digit', month: 'short', year: 'numeric' })}
               </p>
             </motion.div>
           );

@@ -1,3 +1,5 @@
+import { optionLabel } from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import DeleteConfirmDialog from '@/components/ui/DeleteConfirmDialog';
 import NoCompanyBanner from '@/components/ui/NoCompanyBanner';
@@ -16,12 +18,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dates';
 import { formatCurrency, CURRENCIES } from '@/lib/currency';
 
 const CATEGORIES = ['marketing', 'salaries', 'software', 'operations', 'equipment', 'taxes', 'travel', 'legal', 'misc'];
 
 export default function Expenses() {
+  const { t: tr } = useTranslation();
   const { activeCompany, companies } = useOutletContext();
   const companyId = activeCompany?.id;
   const currency = activeCompany?.currency || 'USD';
@@ -48,7 +51,7 @@ export default function Expenses() {
     onSuccess: (exp) => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
       logActivity(`New expense added: ${exp.title}`, `Amount: ${formatCurrency(exp.amount, exp.currency || currency)}`);
-      toast.success(`Expense "${exp.title}" added — ${formatCurrency(exp.amount, exp.currency || currency)}`);
+      toast.success(tr('notices.expenseAdded', { title: exp.title, amount: formatCurrency(exp.amount, exp.currency || currency) }));
       closeDialog();
     },
   });
@@ -58,7 +61,7 @@ export default function Expenses() {
     onSuccess: (exp) => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
       logActivity(`Expense updated: ${exp.title}`, `Status: ${exp.status}`);
-      toast.success(`Expense updated successfully`);
+      toast.success(tr('notices.expenseUpdated'));
       closeDialog();
     },
   });
@@ -68,7 +71,7 @@ export default function Expenses() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
       logActivity('Expense deleted', '');
-      toast.success('Expense deleted');
+      toast.success(tr('expenses.expenseDeleted'));
     },
   });
 
@@ -94,22 +97,22 @@ export default function Expenses() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>
-          <p className="text-sm text-muted-foreground mt-1">Total: {formatCurrency(total, currency)}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr('common.expenses')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{tr('expenses.total')} {formatCurrency(total, currency)}</p>
         </div>
-        <Button onClick={() => setDialogOpen(true)} disabled={!companyId} className="gap-2"><Plus className="w-4 h-4" /> Add Expense</Button>
+        <Button onClick={() => setDialogOpen(true)} disabled={!companyId} className="gap-2"><Plus className="w-4 h-4" /> {tr('expenses.addExpense')}</Button>
       </div>
 
       {/* Filters */}
       <div className="flex gap-2 flex-wrap">
-        <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')}>All</Button>
+        <Button variant={filter === 'all' ? 'default' : 'outline'} size="sm" onClick={() => setFilter('all')}>{tr('common.all')}</Button>
         {CATEGORIES.map(c => (
-          <Button key={c} variant={filter === c ? 'default' : 'outline'} size="sm" onClick={() => setFilter(c)} className="capitalize">{c}</Button>
+          <Button key={c} variant={filter === c ? 'default' : 'outline'} size="sm" onClick={() => setFilter(c)} className="capitalize">{optionLabel(tr, c)}</Button>
         ))}
       </div>
 
       {/* Table */}
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
         {isLoading ? (
           <TableSkeleton rows={5} cols={6} />
         ) : (
@@ -117,12 +120,12 @@ export default function Expenses() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Expense</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Category</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Date</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Amount</th>
-                  <th className="text-left text-xs font-semibold text-muted-foreground px-5 py-3">Status</th>
-                  <th className="text-right text-xs font-semibold text-muted-foreground px-5 py-3"></th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('expenses.expense')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.category')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.date')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.amount')}</th>
+                  <th className="text-start text-xs font-semibold text-muted-foreground px-5 py-3">{tr('common.status')}</th>
+                  <th className="text-end text-xs font-semibold text-muted-foreground px-5 py-3"></th>
                 </tr>
               </thead>
               <tbody>
@@ -136,22 +139,22 @@ export default function Expenses() {
                           <p className="text-sm font-medium">{exp.title}</p>
                           {exp.notes && <p className="text-xs text-muted-foreground truncate max-w-xs">{exp.notes}</p>}
                         </td>
-                        <td className="px-5 py-3.5"><Badge variant="secondary" className="capitalize text-xs">{exp.category}</Badge></td>
+                        <td className="px-5 py-3.5"><Badge variant="secondary" className="capitalize text-xs">{optionLabel(tr, exp.category)}</Badge></td>
                         <td className="px-5 py-3.5 text-sm text-muted-foreground">{exp.date ? format(new Date(exp.date), 'MMM d, yyyy') : '—'}</td>
                         <td className="px-5 py-3.5 text-sm font-semibold">{formatCurrency(exp.amount || 0, exp.currency || currency)}</td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
-                            <SIcon className={`w-3.5 h-3.5 ${exp.status === 'approved' ? 'text-primary' : exp.status === 'rejected' ? 'text-destructive' : 'text-muted-foreground'}`} />
-                            <span className="text-xs capitalize">{exp.status}</span>
+                            <SIcon className={`w-3.5 h-3.5 ${exp.status === 'approved' ? 'text-primary' : exp.status === 'rejected' ? 'text-chart-5' : 'text-muted-foreground'}`} />
+                            <span className="text-xs capitalize">{optionLabel(tr, exp.status)}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-5 py-3.5 text-end">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreVertical className="w-4 h-4" /></Button></DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => openEdit(exp)}><Pencil className="w-4 h-4 mr-2" />Edit</DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => updateMutation.mutate({ id: exp.id, data: { status: 'approved' } })}><CheckCircle className="w-4 h-4 mr-2" />Approve</DropdownMenuItem>
-                              <DropdownMenuItem className="text-destructive" onClick={() => setDeleteTarget(exp)}><Trash2 className="w-4 h-4 mr-2" />Delete</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => openEdit(exp)}><Pencil className="w-4 h-4 me-2" />{tr('common.edit')}</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateMutation.mutate({ id: exp.id, data: { status: 'approved' } })}><CheckCircle className="w-4 h-4 me-2" />{tr('expenses.approve')}</DropdownMenuItem>
+                              <DropdownMenuItem className="text-chart-5" onClick={() => setDeleteTarget(exp)}><Trash2 className="w-4 h-4 me-2" />{tr('common.delete')}</DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </td>
@@ -162,7 +165,7 @@ export default function Expenses() {
               </tbody>
             </table>
             {filtered.length === 0 && (
-              <div className="text-center py-12 text-muted-foreground text-sm">No expenses found.</div>
+              <div className="text-center py-12 text-muted-foreground text-sm">{tr('expenses.noExpensesFound')}</div>
             )}
           </>
         )}
@@ -179,32 +182,31 @@ export default function Expenses() {
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={closeDialog}>
         <DialogContent>
-          <DialogHeader><DialogTitle>{editing ? 'Edit Expense' : 'Add Expense'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editing ? tr('expenses.editExpense') : tr('expenses.addExpense')}</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Expense title" /></div>
+            <div><Label>{tr('common.title')}</Label><Input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={tr('expenses.expenseTitle')} /></div>
             <div className="grid grid-cols-3 gap-4">
-              <div><Label>Amount</Label><Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: Number(e.target.value) })} /></div>
-              <div><Label>Currency</Label>
+              <div><Label>{tr('common.amount')}</Label><Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: Number(e.target.value) })} /></div>
+              <div><Label>{tr('common.currency')}</Label>
                 <Select value={form.currency} onValueChange={v => setForm({ ...form, currency: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{CURRENCIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Date</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+              <div><Label>{tr('common.date')}</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
             </div>
-            <div><Label>Category</Label>
+            <div><Label>{tr('common.category')}</Label>
               <Select value={form.category} onValueChange={v => setForm({ ...form, category: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}</SelectContent>
+                <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c} className="capitalize">{optionLabel(tr, c)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>Notes</Label><Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Additional notes" rows={3} /></div>
+            <div><Label>{tr('common.notes')}</Label><Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder={tr('common.additionalNotes')} rows={3} /></div>
           </div>
           <DialogFooter>
             <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending} className="gap-2">
               {(createMutation.isPending || updateMutation.isPending) && <Loader2 className="w-4 h-4 animate-spin" />}
-              {editing ? 'Update' : 'Add'} Expense
-            </Button>
+              {editing ? tr('common.update') : tr('common.add')} {tr('expenses.expense')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

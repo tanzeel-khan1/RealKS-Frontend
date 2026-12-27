@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 
 export default function CanvasEditor({ note, onSave }) {
+  const { t: tr } = useTranslation();
   const [excalidrawAPI, setExcalidrawAPI] = useState(null);
 
   // Parse saved canvas data
@@ -43,14 +45,12 @@ export default function CanvasEditor({ note, onSave }) {
       {/* Save button */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-card flex-shrink-0">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Canvas • Draw, write, connect anything</span>
+          <span className="text-xs text-muted-foreground">{tr('notes.canvasDrawWriteConnectAnything')}</span>
         </div>
         <button
           onClick={handleSave}
           className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
-        >
-          Save
-        </button>
+        >{tr('common.save')}</button>
       </div>
 
       {/* Excalidraw Canvas */}

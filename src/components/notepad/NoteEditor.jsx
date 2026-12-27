@@ -1,16 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Trash2, X } from 'lucide-react';
 import { api } from '@/api/apiClient';
 
 const COLOR_MAP = {
-  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-navy-700',
+  yellow: 'bg-yellow-400', blue: 'bg-blue-400', green: 'bg-primary',
   pink: 'bg-pink-400', purple: 'bg-purple-400', white: 'bg-gray-400',
 };
 
 const COVER_COLORS = [
   'from-orange-200 to-pink-200',
   'from-blue-200 to-cyan-200',
-  'from-navy-200 to-sky-200',
+  'from-muted to-sky-200',
   'from-purple-200 to-pink-200',
   'from-yellow-200 to-orange-200',
   'from-slate-200 to-gray-300',
@@ -22,6 +23,7 @@ export default function NoteEditor({
   onColorChange, onDelete,
   hideCreator = false,
 }) {
+  const { t: tr } = useTranslation();
 
   const gradientClass = COVER_COLORS[note.title?.charCodeAt(0) % COVER_COLORS.length] || COVER_COLORS[0];
 
@@ -43,7 +45,7 @@ export default function NoteEditor({
         <div className="flex items-center gap-2">
           <button
             onClick={onDelete}
-            className="p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
+            className="p-1.5 rounded text-muted-foreground hover:text-chart-5 hover:bg-muted transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -57,8 +59,7 @@ export default function NoteEditor({
           <p className="text-xs text-muted-foreground mb-3 flex items-center gap-1.5">
             <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px] font-bold">
               {note.created_by_name[0]?.toUpperCase()}
-            </span>
-            Created by <span className="font-medium text-foreground">{note.created_by_name}</span>
+            </span>{tr('common.createdBy')} <span className="font-medium text-foreground">{note.created_by_name}</span>
           </p>
         )}
 
@@ -67,7 +68,7 @@ export default function NoteEditor({
           value={editTitle}
           onChange={e => onTitleChange(e.target.value)}
           onBlur={onBlurSave}
-          placeholder="Untitled"
+          placeholder={tr('common.untitled')}
           className="w-full text-3xl font-bold bg-transparent border-0 outline-none text-foreground placeholder:text-muted-foreground/30 mb-6 leading-tight"
         />
 
@@ -76,7 +77,7 @@ export default function NoteEditor({
           value={editContent}
           onChange={e => onContentChange(e.target.value)}
           onBlur={onBlurSave}
-          placeholder="Start writing... Use # for headings, - for bullet points"
+          placeholder={tr('notes.startWritingUseForHeadingsForBullet')}
           className="w-full min-h-[200px] bg-transparent border-0 outline-none resize-none text-sm leading-7 text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
           style={{ fontFamily: 'inherit' }}
         />
